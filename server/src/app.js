@@ -1,6 +1,8 @@
 import express from 'express'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { Router } from 'express'
+import { authRouter } from './routes/auth.js'
 
 const app = express()
 const currentFile = fileURLToPath(import.meta.url)
@@ -9,9 +11,29 @@ const clientDistDirectory = path.resolve(serverDirectory, '../../client/dist')
 
 app.use(express.json())
 
+app.use((request, response, next) => {
+  const allowedOrigin = process.env.CLIENT_ORIGIN
+
+  if (allowedOrigin && request.headers.origin === allowedOrigin) {
+    response.setHeader('Access-Control-Allow-Origin', allowedOrigin)
+    response.setHeader('Vary', 'Origin')
+  }
+
+  response.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+  response.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
+
+  if (request.method === 'OPTIONS') {
+    return response.sendStatus(204)
+  }
+
+  return next()
+})
+
 app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok' })
 })
+
+app.use('/api/auth', authRouter(Router()))
 
 app.use(express.static(clientDistDirectory))
 
@@ -21,6 +43,11 @@ app.use((request, response, next) => {
   }
 
   return next()
+})
+
+app.use((error, _request, response, _next) => {
+  console.error(error)
+  response.status(500).json({ error: 'Internal server error' })
 })
 
 export default app
