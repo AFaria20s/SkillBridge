@@ -1,0 +1,164 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import TextField from '../../components/TextField.jsx'
+import { useAuth } from '../../hooks/useAuth.js'
+import { describeAuthError, translateFieldErrors, validateRegister } from './formUtils.js'
+
+const INITIAL_VALUES = {
+  name: '',
+  email: '',
+  course: '',
+  password: '',
+  confirmPassword: '',
+}
+
+export function RegisterForm() {
+  const navigate = useNavigate()
+  const { signUp } = useAuth()
+  const formRef = useRef(null)
+  const focusRequestedRef = useRef(false)
+
+  const [values, setValues] = useState(INITIAL_VALUES)
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [formError, setFormError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (!focusRequestedRef.current) {
+      return
+    }
+
+    focusRequestedRef.current = false
+    formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
+  }, [fieldErrors])
+
+  function handleChange(event) {
+    const { name, value } = event.target
+    setValues((current) => ({ ...current, [name]: value }))
+    setFieldErrors((current) => {
+      if (!current[name]) {
+        return current
+      }
+
+      const next = { ...current }
+      delete next[name]
+      return next
+    })
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setFormError('')
+
+    const errors = validateRegister(values)
+    setFieldErrors(errors)
+
+    if (Object.keys(errors).length > 0) {
+      focusRequestedRef.current = true
+      return
+    }
+
+    setIsSubmitting(true)
+
+    try {
+      await signUp({
+        name: values.name.trim(),
+        email: values.email.trim().toLowerCase(),
+        course: values.course.trim() || undefined,
+        password: values.password,
+      })
+      navigate('/', { replace: true })
+    } catch (error) {
+      const serverFieldErrors = translateFieldErrors(error.fieldErrors)
+
+      if (Object.keys(serverFieldErrors).length > 0) {
+        setFieldErrors(serverFieldErrors)
+        focusRequestedRef.current = true
+      }
+
+      setFormError(describeAuthError(error))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <form className="auth-form" onSubmit={handleSubmit} ref={formRef} noValidate>
+      {formError ? (
+        <p className="form-error" role="alert">
+          {formError}
+        </p>
+      ) : null}
+
+      <TextField
+        label="Nome"
+        name="name"
+        type="text"
+        autoComplete="name"
+        placeholder="O teu nome"
+        value={values.name}
+        onChange={handleChange}
+        error={fieldErrors.name}
+        required
+        autoFocus
+      />
+
+      <TextField
+        label="Email"
+        name="email"
+        type="email"
+        autoComplete="email"
+        placeholder="nome@exemplo.pt"
+        value={values.email}
+        onChange={handleChange}
+        error={fieldErrors.email}
+        required
+      />
+
+      <TextField
+        label="Curso (opcional)"
+        name="course"
+        type="text"
+        autoComplete="organization-title"
+        placeholder="Ex.: Engenharia Informática"
+        value={values.course}
+        onChange={handleChange}
+        error={fieldErrors.course}
+        hint="Ajuda os colegas a perceber de onde vens."
+      />
+
+      <TextField
+        label="Senha"
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        value={values.password}
+        onChange={handleChange}
+        error={fieldErrors.password}
+        hint="Mínimo 8 caracteres."
+        required
+      />
+
+      <TextField
+        label="Confirmar senha"
+        name="confirmPassword"
+        type="password"
+        autoComplete="new-password"
+        value={values.confirmPassword}
+        onChange={handleChange}
+        error={fieldErrors.confirmPassword}
+        required
+      />
+
+      <button type="submit" className="button-primary" disabled={isSubmitting}>
+        {isSubmitting ? 'A criar conta…' : 'Criar conta'}
+      </button>
+
+      <p className="auth-switch">
+        Já tens conta? <Link to="/login">Entrar</Link>
+      </p>
+    </form>
+  )
+}
+
+export default RegisterForm
