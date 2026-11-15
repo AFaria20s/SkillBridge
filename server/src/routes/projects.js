@@ -1,0 +1,204 @@
+import mongoose from 'mongoose'
+import { z } from 'zod'
+import Project, { PROJECT_STATUSES } from '../models/Project.js'
+import { requireAuth } from '../middleware/auth.js'
+
+const USER_PUBLIC_FIELDS = 'name course skills'
+
+const requiredSkillSchema = z.object({
+  name: z.string().trim().min(1).max(50),
+  level: z.number().int().min(1).max(5),
+})
+
+const createProjectSchema = z.object({
+  title: z.string().trim().min(3).max(120),
+  description: z.string().trim().min(1).max(2000),
+  requiredSkills: z.array(requiredSkillSchema).max(20).optional(),
+  maxMembers: z.number().int().min(2).max(20).optional(),
+})
+
+const updateProjectSchema = createProjectSchema
+  .extend({ status: z.enum(PROJECT_STATUSES) })
+  .partial()
+
+const listQuerySchema = z.object({
+  status: z.enum(PROJECT_STATUSES).optional(),
+  skill: z.string().trim().min(1).max(50).optional(),
+  search: z.string().trim().min(1).max(100).optional(),
+})
+
+function validationError(response, error) {
+  return response.status(400).json({
+    error: 'Invalid request data',
+    details: error.issues.map((issue) => ({
+      field: issue.path.join('.'),
+      message: issue.message,
+    })),
+  })
+}
+
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+// Works both on queries (Project.find) and on documents (after create/save)
+function populateUsers(target) {
+  return target.populate([
+    { path: 'owner', select: USER_PUBLIC_FIELDS },
+    { path: 'members', select: USER_PUBLIC_FIELDS },
+  ])
+}
+
+async function findOwnedProject(request, response) {
+  const { id } = request.params
+
+  if (!mongoose.isValidObjectId(id)) {
+    response.status(404).json({ error: 'Project not found' })
+    return null
+  }
+
+  const project = await Project.findById(id)
+
+  if (!project) {
+    response.status(404).json({ error: 'Project not found' })
+    return null
+  }
+
+  if (project.owner.toString() !== request.userId) {
+    response.status(403).json({ error: 'Only the project owner can do this' })
+    return null
+  }
+
+  return project
+}
+
+export async function listProjects(request, response, next) {
+  const result = listQuerySchema.safeParse(request.query)
+
+  if (!result.success) {
+    return validationError(response, result.error)
+  }
+
+  try {
+    const { status, skill, search } = result.data
+    const filter = {}
+
+    if (status) {
+      filter.status = status
+    }
+
+    if (skill) {
+      filter['requiredSkills.name'] = new RegExp(`^${escapeRegex(skill)}$`, 'i')
+    }
+
+    if (search) {
+      const pattern = new RegExp(escapeRegex(search), 'i')
+      filter.$or = [{ title: pattern }, { description: pattern }]
+    }
+
+    const projects = await populateUsers(Project.find(filter).sort({ createdAt: -1 }))
+
+    return response.json({ projects: projects.map((project) => project.toJSON()) })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export async function getProject(request, response, next) {
+  const { id } = request.params
+
+  if (!mongoose.isValidObjectId(id)) {
+    return response.status(404).json({ error: 'Project not found' })
+  }
+
+  try {
+    const project = await populateUsers(Project.findById(id))
+
+    if (!project) {
+      return response.status(404).json({ error: 'Project not found' })
+    }
+
+    return response.json({ project: project.toJSON() })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export async function createProject(request, response, next) {
+  const result = createProjectSchema.safeParse(request.body)
+
+  if (!result.success) {
+    return validationError(response, result.error)
+  }
+
+  try {
+    const project = await Project.create({
+      ...result.data,
+      owner: request.userId,
+      members: [request.userId],
+    })
+
+    await populateUsers(project)
+
+    return response.status(201).json({ project: project.toJSON() })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export async function updateProject(request, response, next) {
+  const result = updateProjectSchema.safeParse(request.body)
+
+  if (!result.success) {
+    return validationError(response, result.error)
+  }
+
+  try {
+    const project = await findOwnedProject(request, response)
+
+    if (!project) {
+      return undefined
+    }
+
+    const { maxMembers } = result.data
+
+    if (maxMembers !== undefined && maxMembers < project.members.length) {
+      return response.status(400).json({
+        error: 'maxMembers cannot be lower than the current number of members',
+      })
+    }
+
+    project.set(result.data)
+    await project.save()
+    await populateUsers(project)
+
+    return response.json({ project: project.toJSON() })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export async function deleteProject(request, response, next) {
+  try {
+    const project = await findOwnedProject(request, response)
+
+    if (!project) {
+      return undefined
+    }
+
+    await project.deleteOne()
+
+    return response.sendStatus(204)
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export const projectsRouter = (router) =>
+  router
+    .use(requireAuth)
+    .get('/', listProjects)
+    .post('/', createProject)
+    .get('/:id', getProject)
+    .patch('/:id', updateProject)
+    .delete('/:id', deleteProject)

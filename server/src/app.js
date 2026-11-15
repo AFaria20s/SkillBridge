@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Router } from 'express'
 import { authRouter } from './routes/auth.js'
+import { projectsRouter } from './routes/projects.js'
 
 const app = express()
 const currentFile = fileURLToPath(import.meta.url)
@@ -34,6 +35,7 @@ app.get('/api/health', (_request, response) => {
 })
 
 app.use('/api/auth', authRouter(Router()))
+app.use('/api/projects', projectsRouter(Router()))
 
 app.use(express.static(clientDistDirectory))
 
