@@ -105,3 +105,23 @@
   color: var(--brand);
   border-color: var(--brand);
 }
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.button-link {
+  padding: 10px 16px;
+  font-weight: 600;
+  color: var(--brand-contrast);
+  background: var(--brand);
+  border-radius: 10px;
+  transition: background-color 0.15s ease;
+}
+
+.button-link:hover {
+  text-decoration: none;
+  background: var(--brand-strong);
+}
