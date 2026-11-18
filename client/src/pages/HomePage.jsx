@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 
 export function HomePage() {
@@ -24,9 +25,14 @@ export function HomePage() {
           </div>
         </dl>
 
-        <button type="button" className="button-secondary" onClick={signOut}>
-          Terminar sessão
-        </button>
+        <div className="home-actions">
+          <Link to="/projetos" className="button-link">
+            Ver projetos
+          </Link>
+          <button type="button" className="button-secondary" onClick={signOut}>
+            Terminar sessão
+          </button>
+        </div>
       </section>
     </main>
   )

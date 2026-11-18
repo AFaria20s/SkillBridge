@@ -1,0 +1,235 @@
+import { useState } from 'react'
+import TextField from '../../components/TextField.jsx'
+import {
+  SKILL_LEVELS,
+  describeProjectError,
+  translateProjectFieldErrors,
+  validateProject,
+} from './projectUtils.js'
+
+const INITIAL_VALUES = {
+  title: '',
+  description: '',
+  maxMembers: '4',
+  requiredSkills: [],
+}
+
+export function CreateProjectForm({ onCreate, onCancel }) {
+  const [values, setValues] = useState(INITIAL_VALUES)
+  const [skillName, setSkillName] = useState('')
+  const [skillLevel, setSkillLevel] = useState('3')
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [formError, setFormError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  function clearFieldError(name) {
+    setFieldErrors((current) => {
+      if (!current[name]) {
+        return current
+      }
+
+      const next = { ...current }
+      delete next[name]
+      return next
+    })
+  }
+
+  function handleChange(event) {
+    const { name, value } = event.target
+    setValues((current) => ({ ...current, [name]: value }))
+    clearFieldError(name)
+  }
+
+  function handleAddSkill() {
+    const name = skillName.trim()
+
+    if (!name) {
+      return
+    }
+
+    const alreadyAdded = values.requiredSkills.some(
+      (skill) => skill.name.toLowerCase() === name.toLowerCase(),
+    )
+
+    if (alreadyAdded) {
+      setFieldErrors((current) => ({
+        ...current,
+        requiredSkills: `A competência "${name}" já foi adicionada.`,
+      }))
+      return
+    }
+
+    setValues((current) => ({
+      ...current,
+      requiredSkills: [...current.requiredSkills, { name, level: Number(skillLevel) }],
+    }))
+    setSkillName('')
+    clearFieldError('requiredSkills')
+  }
+
+  function handleSkillKeyDown(event) {
+    // Enter adds the skill instead of submitting the whole form
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      handleAddSkill()
+    }
+  }
+
+  function handleRemoveSkill(name) {
+    setValues((current) => ({
+      ...current,
+      requiredSkills: current.requiredSkills.filter((skill) => skill.name !== name),
+    }))
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setFormError('')
+
+    const errors = validateProject(values)
+    setFieldErrors(errors)
+
+    if (Object.keys(errors).length > 0) {
+      return
+    }
+
+    setIsSubmitting(true)
+
+    try {
+      await onCreate({
+        title: values.title.trim(),
+        description: values.description.trim(),
+        maxMembers: Number(values.maxMembers),
+        requiredSkills: values.requiredSkills,
+      })
+      setValues(INITIAL_VALUES)
+    } catch (error) {
+      setFieldErrors(translateProjectFieldErrors(error.fieldErrors))
+      setFormError(describeProjectError(error))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <form className="project-form" onSubmit={handleSubmit} noValidate>
+      <h2>Novo projeto</h2>
+
+      {formError ? (
+        <p className="form-error" role="alert">
+          {formError}
+        </p>
+      ) : null}
+
+      <TextField
+        label="Título"
+        name="title"
+        placeholder="Ex.: Equipa para o hackathon de Viana"
+        value={values.title}
+        onChange={handleChange}
+        error={fieldErrors.title}
+        maxLength={120}
+        required
+        autoFocus
+      />
+
+      <div className="field">
+        <label htmlFor="project-description">Descrição</label>
+        <textarea
+          id="project-description"
+          name="description"
+          rows={4}
+          placeholder="O que vão fazer e que tipo de pessoas procuras."
+          value={values.description}
+          onChange={handleChange}
+          aria-invalid={fieldErrors.description ? 'true' : undefined}
+          maxLength={2000}
+          required
+        />
+        {fieldErrors.description ? (
+          <p className="field-error" role="alert">
+            {fieldErrors.description}
+          </p>
+        ) : null}
+      </div>
+
+      <TextField
+        label="Máximo de membros"
+        name="maxMembers"
+        type="number"
+        min={2}
+        max={20}
+        value={values.maxMembers}
+        onChange={handleChange}
+        error={fieldErrors.maxMembers}
+        hint="Incluindo tu. Entre 2 e 20."
+      />
+
+      <fieldset className="skills-fieldset">
+        <legend>Competências procuradas</legend>
+
+        <div className="skill-input-row">
+          <input
+            type="text"
+            placeholder="Ex.: React"
+            aria-label="Nome da competência"
+            value={skillName}
+            onChange={(event) => setSkillName(event.target.value)}
+            onKeyDown={handleSkillKeyDown}
+            maxLength={50}
+          />
+          <select
+            aria-label="Nível da competência"
+            value={skillLevel}
+            onChange={(event) => setSkillLevel(event.target.value)}
+          >
+            {SKILL_LEVELS.map((level) => (
+              <option key={level.value} value={level.value}>
+                {level.label}
+              </option>
+            ))}
+          </select>
+          <button type="button" className="button-secondary" onClick={handleAddSkill}>
+            Adicionar
+          </button>
+        </div>
+
+        {fieldErrors.requiredSkills ? (
+          <p className="field-error" role="alert">
+            {fieldErrors.requiredSkills}
+          </p>
+        ) : null}
+
+        {values.requiredSkills.length > 0 ? (
+          <ul className="skill-list">
+            {values.requiredSkills.map((skill) => (
+              <li key={skill.name} className="skill-chip">
+                {skill.name}
+                <span className="skill-level">{skill.level}</span>
+                <button
+                  type="button"
+                  className="skill-remove"
+                  onClick={() => handleRemoveSkill(skill.name)}
+                  aria-label={`Remover ${skill.name}`}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </fieldset>
+
+      <div className="form-actions">
+        <button type="submit" className="button-primary" disabled={isSubmitting}>
+          {isSubmitting ? 'A criar…' : 'Criar projeto'}
+        </button>
+        <button type="button" className="button-secondary" onClick={onCancel}>
+          Cancelar
+        </button>
+      </div>
+    </form>
+  )
+}
+
+export default CreateProjectForm
