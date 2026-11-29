@@ -95,7 +95,7 @@ export function ProjectsPage() {
   }
 
   return (
-    <main className="projects-page">
+    <div className="projects-page">
       <header className="projects-header">
         <div>
           <Link to="/" className="back-link">
@@ -167,7 +167,7 @@ export function ProjectsPage() {
           ))}
         </section>
       ) : null}
-    </main>
+    </div>
   )
 }
 
