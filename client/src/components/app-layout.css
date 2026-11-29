@@ -1,0 +1,186 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px clamp(14px, 4vw, 24px);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-topbar-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.app-topbar-toggle .app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.app-avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand-contrast);
+  background: var(--brand);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.app-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  /* Espaço para a navegação inferior fixa */
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+}
+
+.app-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.app-bottom-link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 4px calc(9px + env(safe-area-inset-bottom));
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-top: 2px solid transparent;
+  cursor: pointer;
+}
+
+.app-bottom-link:hover,
+.app-bottom-link:focus-visible {
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.app-bottom-link--active,
+.app-bottom-link--active:hover {
+  color: var(--brand);
+  border-top-color: var(--brand);
+}
+
+.app-bottom-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.app-drawer-root {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+
+.app-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.app-drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(290px, 84vw);
+  padding: 16px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.app-drawer-nav {
+  display: grid;
+  gap: 4px;
+}
+
+.app-drawer-link {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--text-h);
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.app-drawer-link:hover,
+.app-drawer-link:focus-visible {
+  background: var(--surface-muted);
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.app-drawer-link--active,
+.app-drawer-link--active:hover {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.app-drawer-signout {
+  margin-top: auto;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--danger);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.app-drawer-signout:hover {
+  background: var(--danger-soft);
+}
+
