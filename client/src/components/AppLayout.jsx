@@ -4,17 +4,17 @@ import { useAuth } from '../hooks/useAuth.js'
 import '../components/app-layout.css'
 
 const DRAWER_ITEMS = [
-  { to: '/', label: 'Início', end: true },
-  { to: '/projetos', label: 'Projetos' },
-  { to: '/perfil', label: 'Perfil' },
-  { to: '/equipas', label: 'Equipas' },
-  { to: '/chat', label: 'Chat' },
+  { to: '/app', label: 'Início', end: true },
+  { to: '/app/projetos', label: 'Projetos' },
+  { to: '/app/perfil', label: 'Perfil' },
+  { to: '/app/equipas', label: 'Equipas' },
+  { to: '/app/chat', label: 'Chat' },
 ]
 
 const BOTTOM_NAV_ITEMS = [
-  { to: '/perfil', label: 'Perfil', icon: 'user' },
-  { to: '/equipas', label: 'Equipas', icon: 'users' },
-  { to: '/chat', label: 'Chat', icon: 'chat' },
+  { to: '/app/perfil', label: 'Perfil', icon: 'user' },
+  { to: '/app/equipas', label: 'Equipas', icon: 'users' },
+  { to: '/app/chat', label: 'Chat', icon: 'chat' },
 ]
 
 const BOTTOM_ICONS = {
@@ -163,7 +163,7 @@ export function AppLayout() {
           className="app-avatar"
           onClick={() => {
             closeDrawer()
-            navigate('/perfil')
+            navigate('/app/perfil')
           }}
           aria-label="Ver perfil"
         >

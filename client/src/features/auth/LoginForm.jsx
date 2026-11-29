@@ -57,7 +57,7 @@ export function LoginForm() {
         email: values.email.trim().toLowerCase(),
         password: values.password,
       })
-      navigate('/', { replace: true })
+      navigate('/app', { replace: true })
     } catch (error) {
       const serverFieldErrors = translateFieldErrors(error.fieldErrors)
 
