@@ -11,7 +11,7 @@ export function HomePage() {
         <h1>Olá, {user.name}</h1>
         <p className="home-text">
           Encontra projetos e colegas com as competências certas, ou cria o teu
-          próprio grupo de trabalho.
+          próprio projeto.
         </p>
 
         <div className="home-actions">

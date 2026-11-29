@@ -103,8 +103,7 @@ export function ProjectsPage() {
           </Link>
           <h1>Projetos</h1>
           <p className="projects-subtitle">
-            Encontra grupos para trabalhos e hackathons, ou cria o teu e procura colegas
-            com as competências certas.
+            Explora ideias publicadas ou cria um projeto e encontra as pessoas certas.
           </p>
         </div>
 

@@ -22,8 +22,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/projetos" element={<ProjectsPage />} />
           <Route path="/perfil" element={<PlaceholderPage title="Perfil" description="A área de perfil, com competências e disponibilidade, está a ser preparada." />} />
-          <Route path="/equipas" element={<PlaceholderPage title="Equipas" description="Aqui vais encontrar as equipas dos teus projetos e os convites a receber." />} />
-          <Route path="/chat" element={<PlaceholderPage title="Chat" description="O chat com a tua equipa chega em breve." />} />
+          <Route path="/chat" element={<PlaceholderPage title="Chat" description="O chat de cada projeto chega em breve." />} />
         </Route>
       </Route>
 

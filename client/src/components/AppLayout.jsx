@@ -7,21 +7,38 @@ const DRAWER_ITEMS = [
   { to: '/', label: 'Início', end: true },
   { to: '/projetos', label: 'Projetos' },
   { to: '/perfil', label: 'Perfil' },
-  { to: '/equipas', label: 'Equipas' },
   { to: '/chat', label: 'Chat' },
 ]
 
 const BOTTOM_NAV_ITEMS = [
+  { to: '/projetos', label: 'Projetos', icon: 'projects' },
   { to: '/perfil', label: 'Perfil', icon: 'user' },
-  { to: '/equipas', label: 'Equipas', icon: 'users' },
   { to: '/chat', label: 'Chat', icon: 'chat' },
 ]
 
 const BOTTOM_ICONS = {
+  projects: IconProjects,
   user: IconUser,
-  users: IconUsers,
   chat: IconChat,
   logout: IconLogOut,
+}
+
+function IconProjects() {
+  return (
+    <svg
+      className="app-bottom-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l1.7 2h7.3A2.5 2.5 0 0 1 21 9.5v8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10Z" />
+      <path d="M8 13h8M8 16h5" />
+    </svg>
+  )
 }
 
 function IconUser() {
@@ -38,26 +55,6 @@ function IconUser() {
     >
       <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
       <circle cx="12" cy="7" r="4" />
-    </svg>
-  )
-}
-
-function IconUsers() {
-  return (
-    <svg
-      className="app-bottom-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
     </svg>
   )
 }
