@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 
 export const PROJECT_STATUSES = ['open', 'closed']
+export const JOIN_POLICIES = ['owner_only', 'members']
 
 const requiredSkillSchema = new mongoose.Schema(
   {
@@ -57,6 +58,12 @@ const projectSchema = new mongoose.Schema(
       type: String,
       enum: PROJECT_STATUSES,
       default: 'open',
+    },
+    // owner_only: só o dono convida; members: membros convidam e outros podem pedir para entrar
+    joinPolicy: {
+      type: String,
+      enum: JOIN_POLICIES,
+      default: 'owner_only',
     },
   },
   {

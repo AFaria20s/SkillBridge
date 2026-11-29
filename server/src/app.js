@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Router } from 'express'
 import { authRouter } from './routes/auth.js'
+import { invitationsRouter } from './routes/invitations.js'
 import { projectsRouter } from './routes/projects.js'
 import { usersRouter } from './routes/users.js'
 
@@ -36,6 +37,7 @@ app.get('/api/health', (_request, response) => {
 })
 
 app.use('/api/auth', authRouter(Router()))
+app.use('/api/invitations', invitationsRouter(Router()))
 app.use('/api/projects', projectsRouter(Router()))
 app.use('/api/users', usersRouter(Router()))
 
