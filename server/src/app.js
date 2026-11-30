@@ -6,6 +6,7 @@ import { authRouter } from './routes/auth.js'
 import { invitationsRouter } from './routes/invitations.js'
 import { notificationsRouter } from './routes/notifications.js'
 import { projectsRouter } from './routes/projects.js'
+import { messagesRouter } from './routes/messages.js'
 import { usersRouter } from './routes/users.js'
 
 const app = express()
@@ -41,6 +42,7 @@ app.use('/api/auth', authRouter(Router()))
 app.use('/api/invitations', invitationsRouter(Router()))
 app.use('/api/notifications', notificationsRouter(Router()))
 app.use('/api/projects', projectsRouter(Router()))
+app.use('/api/projects/:projectId/messages', messagesRouter(Router({ mergeParams: true })))
 app.use('/api/users', usersRouter(Router()))
 
 app.use(express.static(clientDistDirectory))
