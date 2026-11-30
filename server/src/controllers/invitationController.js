@@ -4,6 +4,7 @@ import Invitation from '../models/Invitation.js'
 import Notification from '../models/Notification.js'
 import Project from '../models/Project.js'
 import User from '../models/User.js'
+import { sendSystemMessage } from '../sockets/chat.js'
 
 const USER_PUBLIC_FIELDS = 'name course'
 const PENDING_STATUSES = ['pending_owner', 'pending_user']
@@ -117,6 +118,10 @@ async function addMember(request, response, invitation, project) {
 
     project.members.push(invitation.user)
     await project.save()
+
+    // avisa no chat do projeto que entrou um novo membro
+    const newMember = await User.findById(invitation.user).select('name')
+    await sendSystemMessage(project._id, `${newMember.name} entrou no projeto`)
   }
 
   invitation.status = 'accepted'
