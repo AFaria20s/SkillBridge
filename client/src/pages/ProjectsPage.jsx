@@ -10,6 +10,15 @@ import '../features/auth/auth.css'
 import '../features/projects/projects.css'
 
 const INITIAL_FILTERS = { search: '', skill: '', status: '' }
+const PROJECT_DETAILS_HINT_KEY = 'skillbridge.projects-details-hint-seen'
+
+function shouldShowProjectDetailsHint() {
+  try {
+    return window.localStorage.getItem(PROJECT_DETAILS_HINT_KEY) !== 'true'
+  } catch {
+    return true
+  }
+}
 
 export function ProjectsPage() {
   const { user, token, signOut } = useAuth()
@@ -19,6 +28,7 @@ export function ProjectsPage() {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [busyProjectId, setBusyProjectId] = useState(null)
   const [actionError, setActionError] = useState('')
+  const [showDetailsHint, setShowDetailsHint] = useState(shouldShowProjectDetailsHint)
 
   // Each combination of filters + reload gets a key; while the stored result
   // belongs to another key, the list is still loading.
@@ -52,6 +62,18 @@ export function ProjectsPage() {
       cancelled = true
     }
   }, [token, filters, requestKey, signOut])
+
+  useEffect(() => {
+    if (!showDetailsHint) {
+      return
+    }
+
+    try {
+      window.localStorage.setItem(PROJECT_DETAILS_HINT_KEY, 'true')
+    } catch {
+      // Sem localStorage, a dica pode voltar a aparecer numa visita futura.
+    }
+  }, [showDetailsHint])
 
   function reload() {
     setReloadCount((count) => count + 1)
@@ -103,8 +125,7 @@ export function ProjectsPage() {
           </Link>
           <h1>Projetos</h1>
           <p className="projects-subtitle">
-            Encontra grupos para trabalhos e hackathons, ou cria o teu e procura colegas
-            com as competências certas.
+            Explora ideias publicadas ou cria um projeto e encontra as pessoas certas.
           </p>
         </div>
 
@@ -120,6 +141,16 @@ export function ProjectsPage() {
       ) : null}
 
       <ProjectFilters onApply={setFilters} />
+
+      {showDetailsHint ? (
+        <aside className="project-details-hint" aria-label="Dica para ver projetos">
+          <span className="project-details-hint-icon" aria-hidden="true">i</span>
+          <p><strong>Dica:</strong> para ver todos os detalhes, basta clicar no título de um projeto.</p>
+          <button type="button" onClick={() => setShowDetailsHint(false)} aria-label="Fechar dica">
+            ×
+          </button>
+        </aside>
+      ) : null}
 
       {actionError ? (
         <p className="form-error" role="alert">

@@ -6,7 +6,7 @@ export function LoginPage() {
   return (
     <AuthLayout
       heading="Entrar"
-      subheading="Acede à tua conta para continuares a construir equipas."
+      subheading="Acede à tua conta para continuares a criar projetos."
     >
       <LoginForm />
     </AuthLayout>

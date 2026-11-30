@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import ProjectsPage from './pages/ProjectsPage.jsx'
+import ProjectDetailsPage from './pages/ProjectDetailsPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import './App.css'
 
@@ -24,9 +25,9 @@ function App() {
         <Route element={<AppLayout />}>
           <Route path="/app" element={<HomePage />} />
           <Route path="/app/projetos" element={<ProjectsPage />} />
+          <Route path="/app/projetos/:projectId" element={<ProjectDetailsPage />} />
           <Route path="/app/perfil" element={<PlaceholderPage title="Perfil" description="A área de perfil, com competências e disponibilidade, está a ser preparada." />} />
-          <Route path="/app/equipas" element={<PlaceholderPage title="Equipas" description="Aqui vais encontrar as equipas dos teus projetos e os convites a receber." />} />
-          <Route path="/app/chat" element={<PlaceholderPage title="Chat" description="O chat com a tua equipa chega em breve." />} />
+          <Route path="/app/chat" element={<PlaceholderPage title="Chat" description="O chat de cada projeto chega em breve." />} />
         </Route>
       </Route>
 

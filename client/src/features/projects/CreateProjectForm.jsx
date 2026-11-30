@@ -124,7 +124,7 @@ export function CreateProjectForm({ onCreate, onCancel }) {
       <TextField
         label="Título"
         name="title"
-        placeholder="Ex.: Equipa para o hackathon de Viana"
+        placeholder="Ex.: Projeto para o hackathon de Viana"
         value={values.title}
         onChange={handleChange}
         error={fieldErrors.title}

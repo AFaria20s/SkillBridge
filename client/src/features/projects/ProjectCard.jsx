@@ -1,4 +1,5 @@
 import { STATUS_LABELS, formatDate } from './projectUtils.js'
+import { Link } from 'react-router-dom'
 
 export function ProjectCard({ project, isOwner, isBusy, onToggleStatus, onDelete }) {
   const isOpen = project.status === 'open'
@@ -6,7 +7,11 @@ export function ProjectCard({ project, isOwner, isBusy, onToggleStatus, onDelete
   return (
     <article className="project-card">
       <header className="project-card-header">
-        <h2>{project.title}</h2>
+        <h2>
+          <Link className="project-title-link" to={`/app/projetos/${project.id}`}>
+            {project.title}
+          </Link>
+        </h2>
         <span className={`project-status project-status--${project.status}`}>
           {STATUS_LABELS[project.status] ?? project.status}
         </span>

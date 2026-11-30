@@ -4,15 +4,15 @@ export function AuthLayout({ heading, subheading, children }) {
       <section className="auth-card">
         <aside className="auth-brand">
           <p className="auth-logo">SkillBridge</p>
-          <h1 className="auth-brand-title">Encontra a equipa certa para o teu projeto.</h1>
+          <h1 className="auth-brand-title">Encontra as pessoas certas para o teu projeto.</h1>
           <p className="auth-brand-text">
-            Cria o teu perfil, mostra o que sabes fazer e junta-te a projetos onde as
+            Cria o teu perfil, mostra o que sabes fazer e participa em projetos onde as
             tuas competências fazem a diferença.
           </p>
           <ul className="auth-brand-points">
             <li>Perfil com competências e disponibilidade</li>
             <li>Matching por área e horários</li>
-            <li>Convites e chat dentro da plataforma</li>
+            <li>Convites e chat em cada projeto</li>
           </ul>
         </aside>
 

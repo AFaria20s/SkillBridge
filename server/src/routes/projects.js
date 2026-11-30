@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import { z } from 'zod'
-import Project, { PROJECT_STATUSES } from '../models/Project.js'
+import Project, { JOIN_POLICIES, PROJECT_STATUSES } from '../models/Project.js'
+import Invitation from '../models/Invitation.js'
 import { requireAuth } from '../middleware/auth.js'
 
 const USER_PUBLIC_FIELDS = 'name course skills'
@@ -15,6 +16,7 @@ const createProjectSchema = z.object({
   description: z.string().trim().min(1).max(2000),
   requiredSkills: z.array(requiredSkillSchema).max(20).optional(),
   maxMembers: z.number().int().min(2).max(20).optional(),
+  joinPolicy: z.enum(JOIN_POLICIES).optional(),
 })
 
 const updateProjectSchema = createProjectSchema
@@ -186,6 +188,8 @@ export async function deleteProject(request, response, next) {
       return undefined
     }
 
+    // apaga também os convites do projeto para não ficarem órfãos
+    await Invitation.deleteMany({ project: project._id })
     await project.deleteOne()
 
     return response.sendStatus(204)
