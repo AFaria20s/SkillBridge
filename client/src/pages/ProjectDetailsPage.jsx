@@ -48,7 +48,7 @@ function MemberCard({ member, isOwner }) {
 
 export function ProjectDetailsPage() {
   const { projectId } = useParams()
-  const { token, signOut } = useAuth()
+  const { user, token, signOut } = useAuth()
   const [state, setState] = useState({ loading: true, project: null, error: '' })
 
   useEffect(() => {
@@ -97,6 +97,7 @@ export function ProjectDetailsPage() {
   const members = Array.isArray(project.members) ? project.members : []
   const memberCount = members.length
   const progress = Math.min(100, (memberCount / project.maxMembers) * 100)
+  const isMember = members.some((member) => member.id === user.id)
 
   return (
     <main className="project-details-page">
@@ -165,6 +166,8 @@ export function ProjectDetailsPage() {
             <div><dt>Publicado por</dt><dd>{project.owner?.name ?? '—'}</dd></div>
           </dl>
           {project.status === 'closed' ? <p className="project-closed-notice">Este projeto está fechado a novos participantes.</p> : null}
+          {/* só os membros podem abrir o chat da equipa */}
+          {isMember ? <Link to={`/app/chat/${project.id}`} className="button-link">Abrir chat</Link> : null}
         </aside>
       </div>
     </main>
