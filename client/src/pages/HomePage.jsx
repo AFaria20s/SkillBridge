@@ -15,7 +15,7 @@ export function HomePage() {
         </p>
 
         <div className="home-actions">
-          <Link to="/projetos" className="button-link">
+          <Link to="/app/projetos" className="button-link">
             Ver projetos
           </Link>
         </div>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 13 106 57" role="img" aria-labelledby="title desc">
+  <title id="title">Símbolo SkillBridge</title>
+  <desc id="desc">Três losangos sobrepostos em tons de verde-azulado.</desc>
+  <g fill="none" stroke-linejoin="round" stroke-width="11">
+    <path d="m35 19 22 22-22 22-22-22z" stroke="#0f766e"/>
+    <path d="m60 19 22 22-22 22-22-22z" stroke="#0e93a5"/>
+    <path d="m85 19 22 22-22 22-22-22z" stroke="#0f766e" opacity=".55"/>
+  </g>
+</svg>

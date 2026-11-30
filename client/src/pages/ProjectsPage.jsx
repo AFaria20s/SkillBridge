@@ -120,7 +120,7 @@ export function ProjectsPage() {
     <div className="projects-page">
       <header className="projects-header">
         <div>
-          <Link to="/" className="back-link">
+          <Link to="/app" className="back-link">
             ← Início
           </Link>
           <h1>Projetos</h1>

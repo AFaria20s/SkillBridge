@@ -8,7 +8,7 @@ export function ProjectCard({ project, isOwner, isBusy, onToggleStatus, onDelete
     <article className="project-card">
       <header className="project-card-header">
         <h2>
-          <Link className="project-title-link" to={`/projetos/${project.id}`}>
+          <Link className="project-title-link" to={`/app/projetos/${project.id}`}>
             {project.title}
           </Link>
         </h2>

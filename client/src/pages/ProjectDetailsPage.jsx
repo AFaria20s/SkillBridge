@@ -87,7 +87,7 @@ export function ProjectDetailsPage() {
       <main className="project-details-page project-details-page--empty">
         <div className="projects-empty" role="alert">
           <p>{state.error || 'Não foi possível encontrar este projeto.'}</p>
-          <Link to="/projetos" className="button-secondary">Voltar aos projetos</Link>
+          <Link to="/app/projetos" className="button-secondary">Voltar aos projetos</Link>
         </div>
       </main>
     )
@@ -100,7 +100,7 @@ export function ProjectDetailsPage() {
 
   return (
     <main className="project-details-page">
-      <Link to="/projetos" className="project-back-link">← Todos os projetos</Link>
+      <Link to="/app/projetos" className="project-back-link">← Todos os projetos</Link>
 
       <header className="project-detail-hero">
         <div>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 13 342 57" role="img" aria-labelledby="title desc">
+  <title id="title">SkillBridge</title>
+  <desc id="desc">Logótipo SkillBridge com símbolo de três losangos sobrepostos.</desc>
+  <g fill="none" stroke-linejoin="round" stroke-width="11">
+    <path d="m35 19 22 22-22 22-22-22z" stroke="#0f766e"/>
+    <path d="m60 19 22 22-22 22-22-22z" stroke="#0e93a5"/>
+    <path d="m85 19 22 22-22 22-22-22z" stroke="#0f766e" opacity=".55"/>
+  </g>
+  <text x="123" y="60" fill="#FFFF" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="42" font-weight="750" letter-spacing="-2">SkillBridge</text>
+</svg>

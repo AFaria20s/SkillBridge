@@ -67,7 +67,7 @@ export function RegisterForm() {
         course: values.course.trim() || undefined,
         password: values.password,
       })
-      navigate('/', { replace: true })
+      navigate('/app', { replace: true })
     } catch (error) {
       const serverFieldErrors = translateFieldErrors(error.fieldErrors)
 
