@@ -5,6 +5,7 @@ import LandingEntry from './components/LandingEntry.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import NotificationsPage from './pages/NotificationsPage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import ProjectsPage from './pages/ProjectsPage.jsx'
 import ProjectDetailsPage from './pages/ProjectDetailsPage.jsx'
@@ -28,6 +29,7 @@ function App() {
           <Route path="/app/projetos/:projectId" element={<ProjectDetailsPage />} />
           <Route path="/app/perfil" element={<PlaceholderPage title="Perfil" description="A área de perfil, com competências e disponibilidade, está a ser preparada." />} />
           <Route path="/app/chat" element={<PlaceholderPage title="Chat" description="O chat de cada projeto chega em breve." />} />
+          <Route path="/app/notificacoes" element={<NotificationsPage />} />
         </Route>
       </Route>
 

@@ -1,6 +1,8 @@
-import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { getUnreadCount } from '../api/notifications.js'
 import { useAuth } from '../hooks/useAuth.js'
+import NotificationBell from './NotificationBell.jsx'
 import '../components/app-layout.css'
 
 const DRAWER_ITEMS = [
@@ -8,6 +10,7 @@ const DRAWER_ITEMS = [
   { to: '/app/projetos', label: 'Projetos' },
   { to: '/app/perfil', label: 'Perfil' },
   { to: '/app/chat', label: 'Chat' },
+  { to: '/app/notificacoes', label: 'Notificações' },
 ]
 
 const BOTTOM_NAV_ITEMS = [
@@ -93,9 +96,23 @@ function getInitials(name) {
 }
 
 export function AppLayout() {
-  const { user, signOut } = useAuth()
+  const { user, token, signOut } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  // vai buscar ao servidor o número de notificações por ler
+  const refreshUnreadCount = useCallback(() => {
+    getUnreadCount(token)
+      .then((payload) => setUnreadCount(payload.count))
+      .catch(() => setUnreadCount(0))
+  }, [token])
+
+  // atualiza o contador do sino sempre que se muda de página
+  useEffect(() => {
+    refreshUnreadCount()
+  }, [refreshUnreadCount, location.pathname])
 
   const initials = getInitials(user?.name)
 
@@ -135,17 +152,21 @@ export function AppLayout() {
           </svg>
         </button>
 
-        <button
-          type="button"
-          className="app-avatar"
-          onClick={() => {
-            closeDrawer()
-            navigate('/app/perfil')
-          }}
-          aria-label="Ver perfil"
-        >
-          {initials}
-        </button>
+        <div className="app-topbar-actions">
+          <NotificationBell count={unreadCount} />
+
+          <button
+            type="button"
+            className="app-avatar"
+            onClick={() => {
+              closeDrawer()
+              navigate('/app/perfil')
+            }}
+            aria-label="Ver perfil"
+          >
+            {initials}
+          </button>
+        </div>
       </header>
 
       {isDrawerOpen ? (
@@ -181,7 +202,8 @@ export function AppLayout() {
       ) : null}
 
       <main className="app-content">
-        <Outlet />
+        {/* as páginas podem pedir para atualizar o contador do sino */}
+        <Outlet context={{ refreshUnreadCount }} />
       </main>
 
       <nav className="app-bottom-nav" aria-label="Navegação principal">

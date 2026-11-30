@@ -1,0 +1,82 @@
+.notifications-page {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 40px);
+}
+
+.notifications-page h1 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+
+.notifications-section {
+  display: grid;
+  gap: 12px;
+}
+
+.notifications-section h2 {
+  font-size: 19px;
+}
+
+.notifications-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* convite pendente */
+.invitation-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.invitation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.invitation-actions .button-primary {
+  margin-top: 0;
+}
+
+/* notificação da lista de atividade */
+.notification-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.notification-item time {
+  font-size: 13px;
+}
+
+.notification-item--unread {
+  background: var(--brand-soft);
+  border-color: color-mix(in srgb, var(--brand) 35%, transparent);
+}
+
+.notification-item--unread p {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.notification-item .button-secondary {
+  background: var(--surface);
+}
