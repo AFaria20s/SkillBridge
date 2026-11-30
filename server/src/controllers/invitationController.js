@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import { z } from 'zod'
 import Invitation from '../models/Invitation.js'
+import Notification from '../models/Notification.js'
 import Project from '../models/Project.js'
 import User from '../models/User.js'
 
@@ -53,6 +54,34 @@ function populateInvitations(query) {
   ])
 }
 
+// avisa quem tem de decidir o convite ou, quando fica decidido, quem o criou
+async function notifyInvitationChange(invitation, project, actorId) {
+  let recipient = invitation.createdBy
+  let type = 'invitation_declined'
+
+  if (invitation.status === 'pending_owner') {
+    recipient = project.owner
+    type = 'approval_needed'
+  }
+
+  if (invitation.status === 'pending_user') {
+    recipient = invitation.user
+    type = 'invitation_received'
+  }
+
+  if (invitation.status === 'accepted') {
+    type = 'invitation_accepted'
+  }
+
+  await Notification.create({
+    user: recipient,
+    actor: actorId,
+    type,
+    project: project._id,
+    invitation: invitation._id,
+  })
+}
+
 // devolve o motivo pelo qual o utilizador não pode entrar, ou null se puder
 async function getJoinError(project, userId) {
   if (isMember(project, userId)) {
@@ -78,7 +107,7 @@ async function getJoinError(project, userId) {
 }
 
 // junta o utilizador ao projeto e fecha o convite
-async function addMember(response, invitation, project) {
+async function addMember(request, response, invitation, project) {
   const userId = invitation.user.toString()
 
   if (!isMember(project, userId)) {
@@ -92,6 +121,7 @@ async function addMember(response, invitation, project) {
 
   invitation.status = 'accepted'
   await invitation.save()
+  await notifyInvitationChange(invitation, project, request.userId)
 
   return response.json({ invitation: invitation.toJSON() })
 }
@@ -106,10 +136,11 @@ async function approveByOwner(request, response, invitation, project) {
   if (invitation.type === 'invite') {
     invitation.status = 'pending_user'
     await invitation.save()
+    await notifyInvitationChange(invitation, project, request.userId)
     return response.json({ invitation: invitation.toJSON() })
   }
 
-  return addMember(response, invitation, project)
+  return addMember(request, response, invitation, project)
 }
 
 // o convidado aceita um convite já aprovado
@@ -118,7 +149,7 @@ async function acceptByUser(request, response, invitation, project) {
     return response.status(403).json({ error: 'Only the invited user can accept this' })
   }
 
-  return addMember(response, invitation, project)
+  return addMember(request, response, invitation, project)
 }
 
 // carrega o convite e o respetivo projeto a partir do id na rota
@@ -199,6 +230,7 @@ export async function createInvite(request, response, next) {
       type: 'invite',
       status,
     })
+    await notifyInvitationChange(invitation, project, inviterId)
 
     return response.status(201).json({ invitation: invitation.toJSON() })
   } catch (error) {
@@ -238,6 +270,7 @@ export async function createRequest(request, response, next) {
       type: 'request',
       status: 'pending_owner',
     })
+    await notifyInvitationChange(invitation, project, request.userId)
 
     return response.status(201).json({ invitation: invitation.toJSON() })
   } catch (error) {
@@ -318,6 +351,7 @@ export async function declineInvitation(request, response, next) {
 
     invitation.status = 'declined'
     await invitation.save()
+    await notifyInvitationChange(invitation, project, request.userId)
 
     return response.json({ invitation: invitation.toJSON() })
   } catch (error) {
