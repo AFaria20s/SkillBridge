@@ -9,4 +9,9 @@ export default defineConfig({
       '/api': 'http://localhost:5000',
     },
   },
+  // testes com Vitest num browser simulado (jsdom); globals ativa a limpeza automática do Testing Library
+  test: {
+    environment: 'jsdom',
+    globals: true,
+  },
 })
