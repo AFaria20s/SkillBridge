@@ -1,0 +1,141 @@
+.chat-page {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 40px);
+}
+
+.chat-page h1 {
+  font-size: clamp(24px, 3vw, 32px);
+}
+
+.chat-header {
+  display: grid;
+  gap: 4px;
+}
+
+/* lista de projetos na página de chats */
+.chat-project-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-project-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.chat-project-link:hover {
+  text-decoration: none;
+  border-color: var(--brand);
+}
+
+.chat-project-link span {
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* mensagens */
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-message {
+  align-self: flex-start;
+  display: grid;
+  gap: 2px;
+  max-width: 80%;
+  padding: 10px 12px;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 14px 4px;
+}
+
+.chat-message--own {
+  align-self: flex-end;
+  color: var(--brand-contrast);
+  background: var(--brand);
+  border-color: transparent;
+  border-radius: 14px 14px 4px 14px;
+}
+
+.chat-message-sender {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.chat-message-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.chat-message time {
+  justify-self: end;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.chat-system-message {
+  align-self: center;
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-muted);
+  border-radius: 999px;
+}
+
+.chat-empty {
+  text-align: center;
+}
+
+/* caixa de escrita fica sempre visível por cima da navegação de baixo */
+.chat-form {
+  position: sticky;
+  bottom: calc(90px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.chat-form .button-primary {
+  margin-top: 0;
+}
+
+.chat-status {
+  font-size: 13px;
+  color: var(--text);
+}

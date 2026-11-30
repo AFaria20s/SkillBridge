@@ -7,6 +7,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:5000',
+      // ligação do chat em tempo real (WebSocket)
+      '/socket.io': { target: 'http://localhost:5000', ws: true },
     },
   },
   // testes com Vitest num browser simulado (jsdom); globals ativa a limpeza automática do Testing Library
