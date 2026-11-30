@@ -28,6 +28,10 @@ export function createProject(token, project) {
   })
 }
 
+export function getProject(token, projectId) {
+  return apiRequest(`/projects/${projectId}`, { token })
+}
+
 export function updateProject(token, projectId, changes) {
   return apiRequest(`/projects/${projectId}`, {
     method: 'PATCH',

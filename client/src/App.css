@@ -30,6 +30,13 @@
   padding: clamp(20px, 5vw, 56px);
 }
 
+.placeholder-page {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 5vw, 56px);
+}
+
 .home-card {
   display: grid;
   gap: 14px;

@@ -1,6 +1,6 @@
 # SkillBridge
 
-Plataforma para formar equipas por competências (SIR 2026/27).
+Plataforma para criar projetos colaborativos por competências (SIR 2026/27).
 
 ## Estrutura
 - `client/`: React + Vite
