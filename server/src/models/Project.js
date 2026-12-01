@@ -1,4 +1,5 @@
 import mongoose from 'mongoose'
+import { SKILL_LEVEL_MAX, SKILL_LEVEL_MIN } from '../utils/skills.js'
 
 export const PROJECT_STATUSES = ['open', 'closed']
 export const JOIN_POLICIES = ['owner_only', 'members']
@@ -13,8 +14,8 @@ const requiredSkillSchema = new mongoose.Schema(
     level: {
       type: Number,
       required: true,
-      min: 1,
-      max: 5,
+      min: SKILL_LEVEL_MIN,
+      max: SKILL_LEVEL_MAX,
     },
   },
   { _id: false },

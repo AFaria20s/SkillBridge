@@ -27,7 +27,7 @@ describe('translateProjectFieldErrors', () => {
   it('junta os erros de campos aninhados no campo principal', () => {
     const translated = translateProjectFieldErrors({ 'requiredSkills.0.name': 'Too short' })
 
-    expect(translated).toEqual({ requiredSkills: 'Verifica as competências (máximo 20, nível de 1 a 5).' })
+    expect(translated).toEqual({ requiredSkills: 'Verifica as competências (máximo 20, nível de 1 a 3).' })
   })
 })
 

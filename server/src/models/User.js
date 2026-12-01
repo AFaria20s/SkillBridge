@@ -1,4 +1,5 @@
 import mongoose from 'mongoose'
+import { SKILL_LEVEL_MAX, SKILL_LEVEL_MIN } from '../utils/skills.js'
 
 const skillSchema = new mongoose.Schema(
   {
@@ -10,8 +11,8 @@ const skillSchema = new mongoose.Schema(
     level: {
       type: Number,
       required: true,
-      min: 1,
-      max: 5,
+      min: SKILL_LEVEL_MIN,
+      max: SKILL_LEVEL_MAX,
     },
   },
   { _id: false },
