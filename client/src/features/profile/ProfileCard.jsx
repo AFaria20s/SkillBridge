@@ -34,7 +34,8 @@ export function ProfileCard({ user, isSaving, onSave }) {
           <h2>{user.name}</h2>
           <p>{user.course || 'Curso não indicado'}</p>
         </div>
-        {!isEditing ? (
+        {/* sem onSave o cartão é só de leitura (perfil de outra pessoa) */}
+        {onSave && !isEditing ? (
           <button type="button" className="profile-edit-button" onClick={startEditing}>
             Editar
           </button>

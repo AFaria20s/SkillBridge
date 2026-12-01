@@ -12,6 +12,7 @@ import ProfilePage from './pages/ProfilePage.jsx'
 import ProjectsPage from './pages/ProjectsPage.jsx'
 import ProjectDetailsPage from './pages/ProjectDetailsPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import UserProfilePage from './pages/UserProfilePage.jsx'
 import './App.css'
 
 function App() {
@@ -30,6 +31,7 @@ function App() {
           <Route path="/app/projetos" element={<ProjectsPage />} />
           <Route path="/app/projetos/:projectId" element={<ProjectDetailsPage />} />
           <Route path="/app/perfil" element={<ProfilePage />} />
+          <Route path="/app/utilizadores/:userId" element={<UserProfilePage />} />
           <Route path="/app/chat" element={<ChatListPage />} />
           <Route path="/app/chat/:projectId" element={<ChatPage />} />
           <Route path="/app/notificacoes" element={<NotificationsPage />} />
