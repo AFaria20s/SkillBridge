@@ -16,9 +16,21 @@ function getSkillScore(userSkills, requiredSkills) {
   return roundPercentage((total / requiredSkills.length) * 100)
 }
 
+function normalizeAvailability(availability) {
+  return Array.isArray(availability)
+    ? availability.filter((slot) => slot?.day && slot?.period)
+    : []
+}
+
 function getAvailabilityScore(userAvailability, members) {
+  const userSlotsList = normalizeAvailability(userAvailability)
+
+  if (userSlotsList.length === 0) {
+    return null
+  }
+
   const memberAvailability = members
-    .map((member) => (Array.isArray(member.availability) ? member.availability : []))
+    .map((member) => normalizeAvailability(member.availability))
     .filter((availability) => availability.length > 0)
 
   if (memberAvailability.length === 0) {
@@ -26,8 +38,13 @@ function getAvailabilityScore(userAvailability, members) {
   }
 
   const toSlotSet = (slots) =>
-    new Set((Array.isArray(slots) ? slots : []).map(({ day, period }) => `${day}:${period}`))
-  const userSlots = toSlotSet(userAvailability)
+    new Set(slots.map(({ day, period }) => `${day}:${period}`))
+  const userSlots = toSlotSet(userSlotsList)
+
+  if (userSlots.size === 0) {
+    return null
+  }
+
   const memberScores = memberAvailability.map((availability) => {
     const memberSlots = toSlotSet(availability)
     const unionSize = new Set([...userSlots, ...memberSlots]).size

@@ -87,11 +87,46 @@ describe('GET /api/matching/suggestions', () => {
     expect(response.body.suggestions.map(({ project }) => project.id)).not.toContain(closedProject.id)
   })
 
-  it('lida com disponibilidade legada guardada como objeto', async () => {
-    const candidate = await registerUser('Ana')
+  it('omite projetos com convite ou pedido pendente para o utilizador', async () => {
+    const candidate = await registerUser('PendingCandidate')
+    const invitationOwner = await registerUser('PendingInvitationOwner')
+    const requestOwner = await registerUser('PendingRequestOwner')
+    const invitedProject = await createProject(invitationOwner, { title: 'Projeto com convite pendente' })
+    const requestedProject = await createProject(requestOwner, {
+      title: 'Projeto com pedido pendente',
+      joinPolicy: 'members',
+    })
+
+    const invitation = await request(app)
+      .post('/api/invitations')
+      .set('Authorization', `Bearer ${invitationOwner.token}`)
+      .send({ projectId: invitedProject.id, userId: candidate.id })
+    const joinRequest = await request(app)
+      .post('/api/invitations/requests')
+      .set('Authorization', `Bearer ${candidate.token}`)
+      .send({ projectId: requestedProject.id })
+
+    expect(invitation.status).toBe(201)
+    expect(joinRequest.status).toBe(201)
+
+    const response = await request(app)
+      .get('/api/matching/suggestions')
+      .set('Authorization', `Bearer ${candidate.token}`)
+
+    expect(response.status).toBe(200)
+    expect(response.body.suggestions).toEqual([])
+  })
+
+  it('devolve indisponibilidade como não aplicável para disponibilidade vazia ou legada', async () => {
+    const candidate = await registerUser('LegacyAvailabilityCandidate')
+    const noAvailability = await registerUser('NoAvailabilityCandidate')
     const owner = await registerUser('Bruno')
+    await updateProfile(candidate, { skills: [{ name: 'React', level: 3 }] })
     await updateProfile(owner, { availability: [{ day: 'mon', period: 'morning' }] })
-    await createProject(owner, { title: 'Projeto React' })
+    await createProject(owner, {
+      title: 'Projeto React',
+      requiredSkills: [{ name: 'React', level: 3 }],
+    })
     await mongoose.connection.collection('users').updateOne(
       { _id: new mongoose.Types.ObjectId(candidate.id) },
       { $set: { availability: { days: ['mon'], timeSlots: ['morning'] } } },
@@ -100,13 +135,53 @@ describe('GET /api/matching/suggestions', () => {
     const response = await request(app)
       .get('/api/matching/suggestions')
       .set('Authorization', `Bearer ${candidate.token}`)
+    const noAvailabilityResponse = await request(app)
+      .get('/api/matching/suggestions')
+      .set('Authorization', `Bearer ${noAvailability.token}`)
 
     expect(response.status).toBe(200)
-    expect(response.body.suggestions[0].compatibility.criteria[1]).toMatchObject({
-      key: 'availability',
-      score: 0,
+    expect(response.body.suggestions[0].compatibility.score).toBe(100)
+    expect(response.body.suggestions[0].compatibility.criteria[0]).toMatchObject({
+      key: 'skills',
+      score: 100,
       available: true,
     })
+    expect(response.body.suggestions[0].compatibility.criteria[1]).toMatchObject({
+      key: 'availability',
+      score: null,
+      available: false,
+    })
+    expect(noAvailabilityResponse.status).toBe(200)
+    expect(noAvailabilityResponse.body.suggestions[0].compatibility.criteria[1]).toMatchObject({
+      key: 'availability',
+      score: null,
+      available: false,
+    })
+  })
+
+  it('paginates as sugestões ordenadas e limita o tamanho da página', async () => {
+    const candidate = await registerUser('PaginationCandidate')
+    const owner = await registerUser('PaginationOwner')
+    const projects = await Promise.all(
+      ['Projeto A', 'Projeto B', 'Projeto C'].map((title) => createProject(owner, { title })),
+    )
+
+    const firstPage = await request(app)
+      .get('/api/matching/suggestions?page=1&limit=2')
+      .set('Authorization', `Bearer ${candidate.token}`)
+    const secondPage = await request(app)
+      .get('/api/matching/suggestions?page=2&limit=2')
+      .set('Authorization', `Bearer ${candidate.token}`)
+
+    expect(firstPage.status).toBe(200)
+    expect(firstPage.body.suggestions).toHaveLength(2)
+    expect(firstPage.body.pagination).toEqual({ page: 1, limit: 2, total: 3, pages: 2 })
+    expect(secondPage.status).toBe(200)
+    expect(secondPage.body.suggestions).toHaveLength(1)
+    expect(secondPage.body.pagination).toEqual({ page: 2, limit: 2, total: 3, pages: 2 })
+    expect(
+      [...firstPage.body.suggestions, ...secondPage.body.suggestions].map(({ project }) => project.id).sort(),
+    ).toEqual(projects.map(({ id }) => id).sort())
   })
 
   it('exige autenticação', async () => {
