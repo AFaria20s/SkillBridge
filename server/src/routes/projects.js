@@ -3,12 +3,13 @@ import { z } from 'zod'
 import Project, { JOIN_POLICIES, PROJECT_STATUSES } from '../models/Project.js'
 import Invitation from '../models/Invitation.js'
 import { requireAuth } from '../middleware/auth.js'
+import { SKILL_LEVEL_MAX, SKILL_LEVEL_MIN } from '../utils/skills.js'
 
 const USER_PUBLIC_FIELDS = 'name course skills'
 
 const requiredSkillSchema = z.object({
   name: z.string().trim().min(1).max(50),
-  level: z.number().int().min(1).max(5),
+  level: z.number().int().min(SKILL_LEVEL_MIN).max(SKILL_LEVEL_MAX),
 })
 
 const createProjectSchema = z.object({

@@ -1,4 +1,4 @@
-import { STATUS_LABELS, formatDate } from './projectUtils.js'
+import { STATUS_LABELS, formatDate, skillLevelLabel } from './projectUtils.js'
 import { Link } from 'react-router-dom'
 
 export function ProjectCard({ project, isOwner, isBusy, onToggleStatus, onDelete }) {
@@ -24,7 +24,7 @@ export function ProjectCard({ project, isOwner, isBusy, onToggleStatus, onDelete
           {project.requiredSkills.map((skill) => (
             <li key={skill.name} className="skill-chip">
               {skill.name}
-              <span className="skill-level" aria-label={`nível ${skill.level}`}>
+              <span className="skill-level" aria-label={`nível ${skillLevelLabel(skill.level)}`}>
                 {skill.level}
               </span>
             </li>
