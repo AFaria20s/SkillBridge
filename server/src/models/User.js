@@ -17,15 +17,21 @@ const skillSchema = new mongoose.Schema(
   { _id: false },
 )
 
-const availabilitySchema = new mongoose.Schema(
+export const AVAILABILITY_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri']
+export const AVAILABILITY_PERIODS = ['morning', 'afternoon']
+
+// cada entrada é uma célula da grelha de disponibilidade (dia × período)
+const availabilitySlotSchema = new mongoose.Schema(
   {
-    days: {
-      type: [String],
-      default: [],
+    day: {
+      type: String,
+      required: true,
+      enum: AVAILABILITY_DAYS,
     },
-    timeSlots: {
-      type: [String],
-      default: [],
+    period: {
+      type: String,
+      required: true,
+      enum: AVAILABILITY_PERIODS,
     },
   },
   { _id: false },
@@ -55,6 +61,7 @@ const userSchema = new mongoose.Schema(
     course: {
       type: String,
       trim: true,
+      maxlength: 150,
       default: '',
     },
     bio: {
@@ -68,8 +75,8 @@ const userSchema = new mongoose.Schema(
       default: [],
     },
     availability: {
-      type: availabilitySchema,
-      default: () => ({}),
+      type: [availabilitySlotSchema],
+      default: [],
     },
   },
   {
@@ -80,6 +87,14 @@ const userSchema = new mongoose.Schema(
         returnedUser.id = returnedUser._id.toString()
         delete returnedUser._id
         delete returnedUser.passwordHash
+
+        // utilizadores antigos guardavam a disponibilidade como { days, timeSlots }
+        if (Array.isArray(returnedUser.availability)) {
+          returnedUser.availability = returnedUser.availability.filter((slot) => slot?.day && slot?.period)
+        } else if (returnedUser.availability !== undefined) {
+          returnedUser.availability = []
+        }
+
         return returnedUser
       },
     },
