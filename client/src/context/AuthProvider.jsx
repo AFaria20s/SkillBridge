@@ -72,6 +72,11 @@ export function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
+  // usado depois de gravar o perfil, para o resto da app ver os dados novos
+  const updateUser = useCallback((nextUser) => {
+    setUser(nextUser)
+  }, [])
+
   const value = useMemo(
     () => ({
       user,
@@ -81,8 +86,9 @@ export function AuthProvider({ children }) {
       signIn,
       signOut,
       signUp,
+      updateUser,
     }),
-    [user, token, isRestoring, signIn, signOut, signUp],
+    [user, token, isRestoring, signIn, signOut, signUp, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
