@@ -314,6 +314,39 @@
   outline: 2px solid var(--brand-soft);
 }
 
+.availability-cell--readonly {
+  cursor: default;
+}
+
+.availability-cell--readonly:hover {
+  outline: none;
+}
+
+.profile-skill--static {
+  cursor: default;
+}
+
+.profile-skill--static:hover {
+  border-color: var(--brand);
+}
+
+.profile-back-link {
+  align-self: flex-start;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--brand);
+  text-decoration: none;
+}
+
+.profile-empty {
+  font-size: 14px;
+}
+
 .availability-cell--selected {
   color: var(--brand-contrast);
   background: var(--brand);

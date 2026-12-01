@@ -8,6 +8,7 @@ function CheckIcon() {
   )
 }
 
+// sem onToggle a grelha é só de leitura
 export function AvailabilityGrid({ availability, onToggle }) {
   return (
     <div className="availability-grid" role="group" aria-label="Disponibilidade semanal">
@@ -26,6 +27,20 @@ export function AvailabilityGrid({ availability, onToggle }) {
           </span>
           {AVAILABILITY_DAYS.map((day) => {
             const isSelected = hasSlot(availability, day.value, period.value)
+            const content = isSelected ? <CheckIcon /> : <span aria-hidden="true">·</span>
+
+            if (!onToggle) {
+              return (
+                <span
+                  key={day.value}
+                  role="img"
+                  className={`availability-cell availability-cell--readonly${isSelected ? ' availability-cell--selected' : ''}`}
+                  aria-label={`${period.label} de ${day.name}: ${isSelected ? 'disponível' : 'indisponível'}`}
+                >
+                  {content}
+                </span>
+              )
+            }
 
             return (
               <button
@@ -36,7 +51,7 @@ export function AvailabilityGrid({ availability, onToggle }) {
                 aria-label={`${period.label} de ${day.name}`}
                 onClick={() => onToggle(day.value, period.value)}
               >
-                {isSelected ? <CheckIcon /> : <span aria-hidden="true">·</span>}
+                {content}
               </button>
             )
           })}

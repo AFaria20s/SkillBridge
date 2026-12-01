@@ -612,6 +612,27 @@
   color: var(--text-h);
 }
 
+.project-member > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-member-link {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 6px 10px;
+  color: var(--brand);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.project-member-link:hover {
+  background: var(--brand-soft);
+}
+
 .project-detail-summary {
   align-self: start;
   display: grid;

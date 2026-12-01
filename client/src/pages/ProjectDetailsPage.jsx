@@ -23,7 +23,7 @@ function getInitials(name) {
 }
 
 
-function MemberCard({ member, isOwner }) {
+function MemberCard({ member, isOwner, isSelf }) {
   const skills = Array.isArray(member.skills) ? member.skills : []
 
   return (
@@ -39,6 +39,13 @@ function MemberCard({ member, isOwner }) {
           <p className="project-member-skills">{skills.map((skill) => skill.name).join(' · ')}</p>
         ) : null}
       </div>
+      <Link
+        to={isSelf ? '/app/perfil' : `/app/utilizadores/${member.id}`}
+        className="project-member-link"
+        aria-label={`Ver perfil de ${member.name}`}
+      >
+        Ver perfil
+      </Link>
     </li>
   )
 }
@@ -142,7 +149,12 @@ export function ProjectDetailsPage() {
             {members.length > 0 ? (
               <ul className="project-member-list">
                 {members.map((member) => (
-                  <MemberCard key={member.id} member={member} isOwner={member.id === project.owner?.id} />
+                  <MemberCard
+                    key={member.id}
+                    member={member}
+                    isOwner={member.id === project.owner?.id}
+                    isSelf={member.id === user.id}
+                  />
                 ))}
               </ul>
             ) : (
