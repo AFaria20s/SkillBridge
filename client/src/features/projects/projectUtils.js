@@ -1,12 +1,15 @@
 import { ApiError } from '../../api/client.js'
 
 export const SKILL_LEVELS = [
-  { value: 1, label: '1 · Iniciante' },
-  { value: 2, label: '2 · Básico' },
-  { value: 3, label: '3 · Intermédio' },
-  { value: 4, label: '4 · Avançado' },
-  { value: 5, label: '5 · Especialista' },
+  { value: 1, label: '1 · Básico' },
+  { value: 2, label: '2 · Intermédio' },
+  { value: 3, label: '3 · Avançado' },
 ]
+
+// nome do nível sem o número (ex.: "Intermédio")
+export function skillLevelLabel(level) {
+  return SKILL_LEVELS.find((item) => item.value === level)?.label.split(' · ')[1] ?? `Nível ${level}`
+}
 
 export const STATUS_LABELS = {
   open: 'Aberto',
@@ -17,7 +20,7 @@ const SERVER_FIELD_MESSAGES = {
   title: 'O título deve ter entre 3 e 120 caracteres.',
   description: 'A descrição é obrigatória e não pode ter mais de 2000 caracteres.',
   maxMembers: 'O número de membros deve estar entre 2 e 20.',
-  requiredSkills: 'Verifica as competências (máximo 20, nível de 1 a 5).',
+  requiredSkills: 'Verifica as competências (máximo 20, nível de 1 a 3).',
 }
 
 export function validateProject({ title, description, maxMembers, requiredSkills }) {

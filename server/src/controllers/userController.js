@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import { z } from 'zod'
 import User, { AVAILABILITY_DAYS, AVAILABILITY_PERIODS } from '../models/User.js'
+import { SKILL_LEVEL_MAX, SKILL_LEVEL_MIN } from '../utils/skills.js'
 
 const USER_PUBLIC_FIELDS = 'name course bio skills availability'
 
@@ -11,7 +12,7 @@ const listUsersQuerySchema = z.object({
 
 const skillSchema = z.object({
   name: z.string().trim().min(1).max(50),
-  level: z.number().int().min(1).max(5),
+  level: z.number().int().min(SKILL_LEVEL_MIN).max(SKILL_LEVEL_MAX),
 })
 
 const availabilitySlotSchema = z.object({

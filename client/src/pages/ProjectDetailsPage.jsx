@@ -3,10 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import { getProject } from '../api/projects.js'
 import LoadingScreen from '../components/LoadingScreen.jsx'
 import {
-  SKILL_LEVELS,
   STATUS_LABELS,
   describeProjectError,
   formatDate,
+  skillLevelLabel,
 } from '../features/projects/projectUtils.js'
 import { useAuth } from '../hooks/useAuth.js'
 import '../features/projects/projects.css'
@@ -22,9 +22,6 @@ function getInitials(name) {
     .toUpperCase()
 }
 
-function levelLabel(level) {
-  return SKILL_LEVELS.find((item) => item.value === level)?.label.split(' · ')[1] ?? `Nível ${level}`
-}
 
 function MemberCard({ member, isOwner }) {
   const skills = Array.isArray(member.skills) ? member.skills : []
@@ -128,7 +125,7 @@ export function ProjectDetailsPage() {
                 {project.requiredSkills.map((skill) => (
                   <li key={skill.name}>
                     <span>{skill.name}</span>
-                    <small>Nível {skill.level} · {levelLabel(skill.level)}</small>
+                    <small>Nível {skill.level} · {skillLevelLabel(skill.level)}</small>
                   </li>
                 ))}
               </ul>

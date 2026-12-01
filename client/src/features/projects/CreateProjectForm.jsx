@@ -3,6 +3,7 @@ import TextField from '../../components/TextField.jsx'
 import {
   SKILL_LEVELS,
   describeProjectError,
+  skillLevelLabel,
   translateProjectFieldErrors,
   validateProject,
 } from './projectUtils.js'
@@ -17,7 +18,7 @@ const INITIAL_VALUES = {
 export function CreateProjectForm({ onCreate, onCancel }) {
   const [values, setValues] = useState(INITIAL_VALUES)
   const [skillName, setSkillName] = useState('')
-  const [skillLevel, setSkillLevel] = useState('3')
+  const [skillLevel, setSkillLevel] = useState('2')
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -205,7 +206,7 @@ export function CreateProjectForm({ onCreate, onCancel }) {
             {values.requiredSkills.map((skill) => (
               <li key={skill.name} className="skill-chip">
                 {skill.name}
-                <span className="skill-level">{skill.level}</span>
+                <span className="skill-level" aria-label={`nível ${skillLevelLabel(skill.level)}`}>{skill.level}</span>
                 <button
                   type="button"
                   className="skill-remove"

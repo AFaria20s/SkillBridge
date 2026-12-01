@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest run",
     "dev": "node --watch src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "migrate:skill-levels": "node scripts/migrate-skill-levels.js"
   },
   "keywords": [],
   "author": "",

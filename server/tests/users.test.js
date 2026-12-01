@@ -15,7 +15,7 @@ describe('PATCH /api/users/me', () => {
       name: 'Ana Silva',
       course: 'Engenharia Informática',
       bio: 'Gosto de frontend',
-      skills: [{ name: 'React', level: 4 }],
+      skills: [{ name: 'React', level: 3 }],
       availability: [
         { day: 'mon', period: 'morning' },
         { day: 'tue', period: 'afternoon' },
@@ -29,7 +29,7 @@ describe('PATCH /api/users/me', () => {
       name: 'Ana Silva',
       course: 'Engenharia Informática',
       bio: 'Gosto de frontend',
-      skills: [{ name: 'React', level: 4 }],
+      skills: [{ name: 'React', level: 3 }],
       availability: [
         { day: 'mon', period: 'morning' },
         { day: 'tue', period: 'afternoon' },
@@ -52,7 +52,7 @@ describe('PATCH /api/users/me', () => {
   })
 
   it.each([
-    ['nível fora do intervalo', { skills: [{ name: 'React', level: 6 }] }],
+    ['nível fora do intervalo', { skills: [{ name: 'React', level: 4 }] }],
     ['competências repetidas', { skills: [{ name: 'React', level: 2 }, { name: 'react', level: 3 }] }],
     ['dia inválido', { availability: [{ day: 'sat', period: 'morning' }] }],
     ['período inválido', { availability: [{ day: 'mon', period: 'night' }] }],

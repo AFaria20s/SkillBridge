@@ -27,6 +27,16 @@ describe('POST /api/projects', () => {
     expect(response.status).toBe(400)
   })
 
+  it('recusa competências com nível acima de 3', async () => {
+    const ana = await registerUser('Ana')
+    const response = await request(app)
+      .post('/api/projects')
+      .set('Authorization', `Bearer ${ana.token}`)
+      .send({ title: 'Projeto', description: 'Uma app', requiredSkills: [{ name: 'React', level: 4 }] })
+
+    expect(response.status).toBe(400)
+  })
+
   it('exige login', async () => {
     const response = await request(app).post('/api/projects').send({ title: 'Projeto', description: 'x' })
 
