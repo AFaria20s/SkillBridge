@@ -10,44 +10,23 @@ const SERVER_FIELD_MESSAGES = {
   bio: 'A bio não pode ter mais de 500 caracteres.',
 }
 
-export function validateLogin({ email, password }) {
-  const errors = {}
+export const BIO_MAX_LENGTH = 500
 
+function emailError(email) {
   if (!email.trim()) {
-    errors.email = 'Indica o teu email.'
-  } else if (!EMAIL_PATTERN.test(email.trim())) {
-    errors.email = 'Introduz um email válido.'
+    return 'Indica o teu email.'
   }
 
-  if (!password) {
-    errors.password = 'Indica a tua senha.'
+  if (!EMAIL_PATTERN.test(email.trim())) {
+    return 'Introduz um email válido.'
   }
 
-  return errors
+  return null
 }
 
-export function validateRegister({ name, email, course, password, confirmPassword }) {
+// regras para uma senha nova (registo e redefinição)
+function newPasswordErrors({ password, confirmPassword }) {
   const errors = {}
-
-  const trimmedName = name.trim()
-
-  if (!trimmedName) {
-    errors.name = 'Indica o teu nome.'
-  } else if (trimmedName.length < 2) {
-    errors.name = 'O nome tem de ter pelo menos 2 caracteres.'
-  } else if (trimmedName.length > 100) {
-    errors.name = 'O nome não pode ter mais de 100 caracteres.'
-  }
-
-  if (!email.trim()) {
-    errors.email = 'Indica o teu email.'
-  } else if (!EMAIL_PATTERN.test(email.trim())) {
-    errors.email = 'Introduz um email válido.'
-  }
-
-  if (course.trim().length > 150) {
-    errors.course = 'O curso não pode ter mais de 150 caracteres.'
-  }
 
   if (!password) {
     errors.password = 'Define uma senha.'
@@ -64,6 +43,69 @@ export function validateRegister({ name, email, course, password, confirmPasswor
   }
 
   return errors
+}
+
+export function validateLogin({ email, password }) {
+  const errors = {}
+  const emailMessage = emailError(email)
+
+  if (emailMessage) {
+    errors.email = emailMessage
+  }
+
+  if (!password) {
+    errors.password = 'Indica a tua senha.'
+  }
+
+  return errors
+}
+
+export function validateRegister({ name, email, course, bio = '', password, confirmPassword }) {
+  const errors = {}
+
+  const trimmedName = name.trim()
+
+  if (!trimmedName) {
+    errors.name = 'Indica o teu nome.'
+  } else if (trimmedName.length < 2) {
+    errors.name = 'O nome tem de ter pelo menos 2 caracteres.'
+  } else if (trimmedName.length > 100) {
+    errors.name = 'O nome não pode ter mais de 100 caracteres.'
+  }
+
+  const emailMessage = emailError(email)
+
+  if (emailMessage) {
+    errors.email = emailMessage
+  }
+
+  if (course.trim().length > 150) {
+    errors.course = 'O curso não pode ter mais de 150 caracteres.'
+  }
+
+  if (bio.trim().length > BIO_MAX_LENGTH) {
+    errors.bio = `A bio não pode ter mais de ${BIO_MAX_LENGTH} caracteres.`
+  }
+
+  return { ...errors, ...newPasswordErrors({ password, confirmPassword }) }
+}
+
+export function validateForgotPassword({ email }) {
+  const emailMessage = emailError(email)
+  return emailMessage ? { email: emailMessage } : {}
+}
+
+export function validateResetPassword({ password, confirmPassword }) {
+  return newPasswordErrors({ password, confirmPassword })
+}
+
+// o servidor responde 400 sem campos quando o link já não serve
+export function isExpiredResetLink(error) {
+  return (
+    error instanceof ApiError &&
+    error.status === 400 &&
+    Object.keys(error.fieldErrors ?? {}).length === 0
+  )
 }
 
 export function translateFieldErrors(fieldErrors = {}) {

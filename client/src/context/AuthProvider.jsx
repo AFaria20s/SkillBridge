@@ -47,16 +47,17 @@ export function AuthProvider({ children }) {
     }
   }, [token])
 
-  const startSession = useCallback((payload) => {
+  const startSession = useCallback((payload, { remember = false } = {}) => {
     skipValidationRef.current = true
-    storeToken(payload.token)
+    storeToken(payload.token, { remember })
     setToken(payload.token)
     setUser(payload.user)
     return payload.user
   }, [])
 
   const signIn = useCallback(
-    async (credentials) => startSession(await loginRequest(credentials)),
+    async (credentials) =>
+      startSession(await loginRequest(credentials), { remember: Boolean(credentials.rememberMe) }),
     [startSession],
   )
 

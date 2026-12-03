@@ -11,6 +11,7 @@ export function LoginForm() {
   const focusRequestedRef = useRef(false)
 
   const [values, setValues] = useState({ email: '', password: '' })
+  const [rememberMe, setRememberMe] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -56,6 +57,7 @@ export function LoginForm() {
       await signIn({
         email: values.email.trim().toLowerCase(),
         password: values.password,
+        rememberMe,
       })
       navigate('/app', { replace: true })
     } catch (error) {
@@ -81,11 +83,11 @@ export function LoginForm() {
       ) : null}
 
       <TextField
-        label="Email"
+        label="Email institucional"
         name="email"
         type="email"
         autoComplete="email"
-        placeholder="nome@exemplo.pt"
+        placeholder="nome@universidade.pt"
         value={values.email}
         onChange={handleChange}
         error={fieldErrors.email}
@@ -103,6 +105,19 @@ export function LoginForm() {
         error={fieldErrors.password}
         required
       />
+
+      <div className="auth-options">
+        <label className="auth-checkbox">
+          <input
+            type="checkbox"
+            name="rememberMe"
+            checked={rememberMe}
+            onChange={(event) => setRememberMe(event.target.checked)}
+          />
+          Lembrar neste dispositivo
+        </label>
+        <Link to="/recuperar-palavra-passe">Esqueceste-te da senha?</Link>
+      </div>
 
       <button type="submit" className="button-primary" disabled={isSubmitting}>
         {isSubmitting ? 'A entrar…' : 'Entrar'}

@@ -5,6 +5,7 @@ import LandingEntry from './components/LandingEntry.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import ChatListPage from './pages/ChatListPage.jsx'
 import ChatPage from './pages/ChatPage.jsx'
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
@@ -12,6 +13,7 @@ import ProfilePage from './pages/ProfilePage.jsx'
 import ProjectsPage from './pages/ProjectsPage.jsx'
 import ProjectDetailsPage from './pages/ProjectDetailsPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx'
 import UserProfilePage from './pages/UserProfilePage.jsx'
 import './App.css'
 
@@ -23,7 +25,11 @@ function App() {
       <Route element={<GuestRoute />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registar" element={<RegisterPage />} />
+        <Route path="/recuperar-palavra-passe" element={<ForgotPasswordPage />} />
       </Route>
+
+      {/* fora do GuestRoute: o link do email tem de funcionar mesmo com sessão iniciada */}
+      <Route path="/redefinir-palavra-passe" element={<ResetPasswordPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
