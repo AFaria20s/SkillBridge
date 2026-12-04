@@ -22,6 +22,16 @@ function getTransporter() {
   return transporter
 }
 
+export function isMailerConfigured() {
+  return Boolean(process.env.SMTP_HOST)
+}
+
+// liga-se ao servidor SMTP e confirma o login, sem enviar nada
+export async function verifyMailer() {
+  const activeTransporter = getTransporter()
+  return activeTransporter ? activeTransporter.verify() : false
+}
+
 export async function sendMail({ to, subject, text }) {
   const activeTransporter = getTransporter()
 

@@ -7,7 +7,8 @@
     "test": "vitest run",
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "migrate:skill-levels": "node scripts/migrate-skill-levels.js"
+    "migrate:skill-levels": "node scripts/migrate-skill-levels.js",
+    "mail:test": "node scripts/send-test-email.js"
   },
   "keywords": [],
   "author": "",
