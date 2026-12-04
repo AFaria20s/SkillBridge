@@ -7,7 +7,8 @@
     "test": "vitest run",
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "migrate:skill-levels": "node scripts/migrate-skill-levels.js"
+    "migrate:skill-levels": "node scripts/migrate-skill-levels.js",
+    "mail:test": "node scripts/send-test-email.js"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +20,7 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.1",
+    "nodemailer": "^10.6.3",
     "socket.io": "^4.8.4",
     "zod": "^4.6.7"
   },
