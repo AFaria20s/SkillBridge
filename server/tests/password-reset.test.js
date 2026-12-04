@@ -153,6 +153,48 @@ describe('POST /api/auth/reset-password', () => {
   })
 })
 
+describe('POST /api/auth/reset-password/check', () => {
+  function check(token) {
+    return request(app).post('/api/auth/reset-password/check').send({ token })
+  }
+
+  it('confirma um token válido sem o gastar', async () => {
+    await registerUser('Ana')
+    const token = await requestResetToken('ana@teste.pt')
+
+    const response = await check(token)
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ valid: true })
+
+    const reset = await request(app)
+      .post('/api/auth/reset-password')
+      .send({ token, password: 'nova-password' })
+    expect(reset.status).toBe(200)
+  })
+
+  it('recusa um token já usado, expirado ou desconhecido', async () => {
+    await registerUser('Ana')
+    const usedToken = await requestResetToken('ana@teste.pt')
+    await request(app).post('/api/auth/reset-password').send({ token: usedToken, password: 'nova-password' })
+
+    const bruno = await registerUser('Bruno')
+    const expiredToken = await requestResetToken('bruno@teste.pt')
+    await User.findByIdAndUpdate(bruno.id, { passwordResetExpiresAt: new Date(Date.now() - 1000) })
+
+    expect((await check(usedToken)).status).toBe(400)
+    expect((await check(expiredToken)).status).toBe(400)
+    expect((await check('a'.repeat(64))).status).toBe(400)
+  })
+
+  it('recusa um pedido sem token', async () => {
+    const response = await request(app).post('/api/auth/reset-password/check').send({})
+
+    expect(response.status).toBe(400)
+    expect(response.body.details.map((detail) => detail.field)).toContain('token')
+  })
+})
+
 describe('Lembrar neste dispositivo', () => {
   function sessionDays(token) {
     const { iat, exp } = jwt.decode(token)

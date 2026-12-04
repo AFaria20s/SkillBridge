@@ -25,10 +25,15 @@ const forgotPasswordSchema = z.object({
   email: z.string().trim().email(),
 })
 
-const resetPasswordSchema = z.object({
+const resetTokenSchema = z.object({
   token: z.string().trim().min(1),
+})
+
+const resetPasswordSchema = resetTokenSchema.extend({
   password: passwordSchema,
 })
+
+const INVALID_RESET_TOKEN = 'Invalid or expired reset token'
 
 const DEFAULT_SESSION_DURATION = '1d'
 const DEFAULT_REMEMBERED_SESSION_DURATION = '30d'
@@ -56,6 +61,14 @@ function resetTokenMinutes() {
 
 function hashResetToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex')
+}
+
+// utilizador dono de um token de recuperação ainda válido (ou null)
+function findUserByResetToken(token) {
+  return User.findOne({
+    passwordResetTokenHash: hashResetToken(token),
+    passwordResetExpiresAt: { $gt: new Date() },
+  })
 }
 
 function buildResetUrl(token) {
@@ -178,6 +191,27 @@ export async function forgotPassword(request, response, next) {
   }
 }
 
+// diz se o link ainda serve, sem o gastar (a página verifica-o ao abrir)
+export async function checkResetToken(request, response, next) {
+  const result = resetTokenSchema.safeParse(request.body)
+
+  if (!result.success) {
+    return validationError(response, result.error)
+  }
+
+  try {
+    const user = await findUserByResetToken(result.data.token)
+
+    if (!user) {
+      return response.status(400).json({ error: INVALID_RESET_TOKEN })
+    }
+
+    return response.json({ valid: true })
+  } catch (error) {
+    return next(error)
+  }
+}
+
 export async function resetPassword(request, response, next) {
   const result = resetPasswordSchema.safeParse(request.body)
 
@@ -187,13 +221,10 @@ export async function resetPassword(request, response, next) {
 
   try {
     const { token, password } = result.data
-    const user = await User.findOne({
-      passwordResetTokenHash: hashResetToken(token),
-      passwordResetExpiresAt: { $gt: new Date() },
-    })
+    const user = await findUserByResetToken(token)
 
     if (!user) {
-      return response.status(400).json({ error: 'Invalid or expired reset token' })
+      return response.status(400).json({ error: INVALID_RESET_TOKEN })
     }
 
     user.passwordHash = await bcrypt.hash(password, 12)
@@ -227,5 +258,6 @@ export const authRouter = (router) =>
     .post('/register', register)
     .post('/login', login)
     .post('/forgot-password', forgotPassword)
+    .post('/reset-password/check', checkResetToken)
     .post('/reset-password', resetPassword)
     .get('/me', requireAuth, getCurrentUser)

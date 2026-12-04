@@ -31,6 +31,13 @@ export function requestPasswordReset(email) {
   })
 }
 
+export function checkResetToken(token) {
+  return apiRequest('/auth/reset-password/check', {
+    method: 'POST',
+    body: { token },
+  })
+}
+
 export function resetPassword({ token, password }) {
   return apiRequest('/auth/reset-password', {
     method: 'POST',

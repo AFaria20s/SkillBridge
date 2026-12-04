@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import TextField from '../../components/TextField.jsx'
-import { resetPassword } from '../../api/auth.js'
+import { checkResetToken, resetPassword } from '../../api/auth.js'
 import {
   describeAuthError,
   isExpiredResetLink,
@@ -29,12 +29,47 @@ export function ResetPasswordForm() {
   const [values, setValues] = useState({ password: '', confirmPassword: '' })
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
-  const [linkExpired, setLinkExpired] = useState(false)
+  // 'checking' enquanto o servidor confirma o link; 'invalid' mostra logo o aviso
+  const [linkStatus, setLinkStatus] = useState(token ? 'checking' : 'invalid')
   const [isDone, setIsDone] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  if (!token || linkExpired) {
+  useEffect(() => {
+    if (!token) {
+      return undefined
+    }
+
+    let cancelled = false
+
+    checkResetToken(token)
+      .then(() => {
+        if (!cancelled) {
+          setLinkStatus('valid')
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          // se a verificação falhar por outra razão (rede, servidor), deixa tentar:
+          // o servidor volta a validar o link ao guardar
+          setLinkStatus(isExpiredResetLink(error) ? 'invalid' : 'valid')
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [token])
+
+  if (linkStatus === 'invalid') {
     return <InvalidLink />
+  }
+
+  if (linkStatus === 'checking') {
+    return (
+      <p className="auth-subtitle" role="status">
+        A verificar o link…
+      </p>
+    )
   }
 
   if (isDone) {
@@ -84,7 +119,7 @@ export function ResetPasswordForm() {
       setIsDone(true)
     } catch (error) {
       if (isExpiredResetLink(error)) {
-        setLinkExpired(true)
+        setLinkStatus('invalid')
         return
       }
 

@@ -153,22 +153,51 @@ describe('ResetPasswordForm', () => {
     expect(screen.getByRole('link', { name: 'Pedir novo link' })).toBeTruthy()
   })
 
-  it('envia o token e a senha nova e confirma a alteração', async () => {
-    globalThis.fetch.mockResolvedValue(jsonResponse({ message: 'ok' }))
+  const expiredResponse = () => jsonResponse({ error: 'Invalid or expired reset token' }, 400)
+
+  it('verifica o link ao abrir e, se for válido, guarda a senha nova', async () => {
+    globalThis.fetch
+      .mockResolvedValueOnce(jsonResponse({ valid: true }))
+      .mockResolvedValueOnce(jsonResponse({ message: 'ok' }))
     renderReset('/redefinir-palavra-passe?token=abc123')
+
+    expect(screen.getByText('A verificar o link…')).toBeTruthy()
+    await screen.findByLabelText('Senha nova')
+    expect(globalThis.fetch.mock.calls[0][0]).toBe('/api/auth/reset-password/check')
+    expect(JSON.parse(globalThis.fetch.mock.calls[0][1].body)).toEqual({ token: 'abc123' })
 
     submitNewPassword()
 
     expect(await screen.findByText(/A tua senha foi alterada/)).toBeTruthy()
+    expect(globalThis.fetch.mock.calls[1][0]).toBe('/api/auth/reset-password')
     expect(lastRequestBody()).toEqual({ token: 'abc123', password: 'nova-password' })
   })
 
-  it('mostra que o link expirou quando o servidor o recusa', async () => {
-    globalThis.fetch.mockResolvedValue(jsonResponse({ error: 'Invalid or expired reset token' }, 400))
+  it('com um link usado ou expirado mostra logo o aviso, sem formulário', async () => {
+    globalThis.fetch.mockResolvedValueOnce(expiredResponse())
     renderReset('/redefinir-palavra-passe?token=velho')
 
+    expect(await screen.findByText(/inválido ou já expirou/)).toBeTruthy()
+    expect(screen.queryByLabelText('Senha nova')).toBeNull()
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('se o link expirar entretanto, mostra o aviso ao guardar', async () => {
+    globalThis.fetch
+      .mockResolvedValueOnce(jsonResponse({ valid: true }))
+      .mockResolvedValueOnce(expiredResponse())
+    renderReset('/redefinir-palavra-passe?token=abc123')
+
+    await screen.findByLabelText('Senha nova')
     submitNewPassword()
 
     await waitFor(() => expect(screen.getByText(/inválido ou já expirou/)).toBeTruthy())
+  })
+
+  it('se a verificação falhar por falta de ligação, deixa preencher na mesma', async () => {
+    globalThis.fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    renderReset('/redefinir-palavra-passe?token=abc123')
+
+    expect(await screen.findByLabelText('Senha nova')).toBeTruthy()
   })
 })
