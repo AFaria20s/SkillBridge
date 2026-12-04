@@ -1,6 +1,8 @@
 import { useId } from 'react'
 
-export function TextField({ label, error, hint, id, ...inputProps }) {
+// multiline mostra uma textarea em vez de um input (ex.: a bio)
+export function TextField({ label, error, hint, id, multiline = false, ...inputProps }) {
+  const Control = multiline ? 'textarea' : 'input'
   const generatedId = useId()
   const inputId = id ?? generatedId
   const errorId = `${inputId}-error`
@@ -12,7 +14,7 @@ export function TextField({ label, error, hint, id, ...inputProps }) {
   return (
     <div className="field">
       <label htmlFor={inputId}>{label}</label>
-      <input
+      <Control
         id={inputId}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={describedBy || undefined}

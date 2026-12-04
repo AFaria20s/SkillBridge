@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '../../api/client.js'
-import { describeAuthError, translateFieldErrors, validateLogin, validateRegister } from './formUtils.js'
+import {
+  describeAuthError,
+  isExpiredResetLink,
+  translateFieldErrors,
+  validateForgotPassword,
+  validateLogin,
+  validateRegister,
+  validateResetPassword,
+} from './formUtils.js'
 
 const validRegister = {
   name: 'Ana',
@@ -34,6 +42,41 @@ describe('validateRegister', () => {
     expect(errors.name).toBe('O nome tem de ter pelo menos 2 caracteres.')
     expect(errors.password).toBe('A senha tem de ter pelo menos 8 caracteres.')
     expect(errors.confirmPassword).toBe('As senhas não coincidem.')
+  })
+})
+
+describe('validateRegister (bio)', () => {
+  it('aceita a bio vazia e recusa mais de 500 caracteres', () => {
+    expect(validateRegister({ ...validRegister, bio: '' })).toEqual({})
+    expect(validateRegister({ ...validRegister, bio: 'a'.repeat(501) }).bio).toBe(
+      'A bio não pode ter mais de 500 caracteres.',
+    )
+  })
+})
+
+describe('validateForgotPassword', () => {
+  it('exige um email válido', () => {
+    expect(validateForgotPassword({ email: 'ana@teste.pt' })).toEqual({})
+    expect(validateForgotPassword({ email: '' }).email).toBe('Indica o teu email.')
+    expect(validateForgotPassword({ email: 'ana' }).email).toBe('Introduz um email válido.')
+  })
+})
+
+describe('validateResetPassword', () => {
+  it('aplica as mesmas regras de uma senha nova', () => {
+    expect(validateResetPassword({ password: 'password123', confirmPassword: 'password123' })).toEqual({})
+
+    const errors = validateResetPassword({ password: '123', confirmPassword: '456' })
+    expect(errors.password).toBe('A senha tem de ter pelo menos 8 caracteres.')
+    expect(errors.confirmPassword).toBe('As senhas não coincidem.')
+  })
+})
+
+describe('isExpiredResetLink', () => {
+  it('só considera expirado um 400 sem erros de campos', () => {
+    expect(isExpiredResetLink(new ApiError('x', { status: 400 }))).toBe(true)
+    expect(isExpiredResetLink(new ApiError('x', { status: 400, fieldErrors: { password: 'x' } }))).toBe(false)
+    expect(isExpiredResetLink(new ApiError('x', { status: 500 }))).toBe(false)
   })
 })
 

@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import TextField from '../../components/TextField.jsx'
 import { useAuth } from '../../hooks/useAuth.js'
-import { describeAuthError, translateFieldErrors, validateRegister } from './formUtils.js'
+import { BIO_MAX_LENGTH, describeAuthError, translateFieldErrors, validateRegister } from './formUtils.js'
 
 const INITIAL_VALUES = {
   name: '',
   email: '',
   course: '',
+  bio: '',
   password: '',
   confirmPassword: '',
 }
@@ -65,6 +66,7 @@ export function RegisterForm() {
         name: values.name.trim(),
         email: values.email.trim().toLowerCase(),
         course: values.course.trim() || undefined,
+        bio: values.bio.trim() || undefined,
         password: values.password,
       })
       navigate('/app', { replace: true })
@@ -104,11 +106,11 @@ export function RegisterForm() {
       />
 
       <TextField
-        label="Email"
+        label="Email institucional"
         name="email"
         type="email"
         autoComplete="email"
-        placeholder="nome@exemplo.pt"
+        placeholder="nome@universidade.pt"
         value={values.email}
         onChange={handleChange}
         error={fieldErrors.email}
@@ -125,6 +127,19 @@ export function RegisterForm() {
         onChange={handleChange}
         error={fieldErrors.course}
         hint="Ajuda os colegas a perceber de onde vens."
+      />
+
+      <TextField
+        label="Bio (opcional)"
+        name="bio"
+        multiline
+        rows={3}
+        maxLength={BIO_MAX_LENGTH}
+        placeholder="Conta um pouco sobre ti e no que gostas de trabalhar."
+        value={values.bio}
+        onChange={handleChange}
+        error={fieldErrors.bio}
+        hint={`${values.bio.length}/${BIO_MAX_LENGTH} caracteres. Podes alterá-la depois no perfil.`}
       />
 
       <TextField

@@ -10,24 +10,35 @@ export class ApiError extends Error {
   }
 }
 
-export function getStoredToken() {
+function readFrom(storageName) {
   try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY)
+    return window[storageName].getItem(TOKEN_STORAGE_KEY)
   } catch {
     return null
   }
 }
 
-export function storeToken(token) {
+function writeTo(storageName, token) {
   try {
     if (token) {
-      window.localStorage.setItem(TOKEN_STORAGE_KEY, token)
+      window[storageName].setItem(TOKEN_STORAGE_KEY, token)
     } else {
-      window.localStorage.removeItem(TOKEN_STORAGE_KEY)
+      window[storageName].removeItem(TOKEN_STORAGE_KEY)
     }
   } catch {
-    // Sem acesso ao localStorage (modo privado, por exemplo): a sessão fica só em memória.
+    // Sem acesso ao storage (modo privado, por exemplo): a sessão fica só em memória.
   }
+}
+
+export function getStoredToken() {
+  return readFrom('localStorage') ?? readFrom('sessionStorage')
+}
+
+// "lembrar neste dispositivo" guarda no localStorage (sobrevive a fechar o browser);
+// sem essa opção vai para o sessionStorage e desaparece ao fechar o separador
+export function storeToken(token, { remember = false } = {}) {
+  writeTo('localStorage', token && remember ? token : null)
+  writeTo('sessionStorage', token && !remember ? token : null)
 }
 
 async function readPayload(response) {
