@@ -95,6 +95,18 @@ describe('describeAuthError', () => {
     expect(describeAuthError(new ApiError('x', { status: 500 }))).toBe('O servidor falhou. Tenta novamente daqui a pouco.')
   })
 
+  it('diz quanto tempo esperar quando há demasiadas tentativas', () => {
+    expect(describeAuthError(new ApiError('x', { status: 429, retryAfterSeconds: 600 }))).toBe(
+      'Fizeste demasiadas tentativas. Tenta novamente daqui a 10 minutos.',
+    )
+    expect(describeAuthError(new ApiError('x', { status: 429, retryAfterSeconds: 20 }))).toBe(
+      'Fizeste demasiadas tentativas. Tenta novamente daqui a 1 minuto.',
+    )
+    expect(describeAuthError(new ApiError('x', { status: 429 }))).toBe(
+      'Fizeste demasiadas tentativas. Espera um pouco e tenta novamente.',
+    )
+  })
+
   it('usa uma mensagem genérica para erros que não vêm da API', () => {
     expect(describeAuthError(new Error('x'))).toBe('Ocorreu um erro inesperado. Tenta novamente.')
   })

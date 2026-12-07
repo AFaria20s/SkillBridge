@@ -15,6 +15,7 @@ import ProjectDetailsPage from './pages/ProjectDetailsPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx'
 import UserProfilePage from './pages/UserProfilePage.jsx'
+import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
 import './App.css'
 
 function App() {
@@ -28,8 +29,9 @@ function App() {
         <Route path="/recuperar-palavra-passe" element={<ForgotPasswordPage />} />
       </Route>
 
-      {/* fora do GuestRoute: o link do email tem de funcionar mesmo com sessão iniciada */}
+      {/* fora do GuestRoute: os links do email têm de funcionar mesmo com sessão iniciada */}
       <Route path="/redefinir-palavra-passe" element={<ResetPasswordPage />} />
+      <Route path="/verificar-email" element={<VerifyEmailPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>

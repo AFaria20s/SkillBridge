@@ -31,6 +31,20 @@ export function requestPasswordReset(email) {
   })
 }
 
+export function verifyEmail(token) {
+  return apiRequest('/auth/verify-email', {
+    method: 'POST',
+    body: { token },
+  })
+}
+
+export function resendVerification(email) {
+  return apiRequest('/auth/resend-verification', {
+    method: 'POST',
+    body: { email },
+  })
+}
+
 export function checkResetToken(token) {
   return apiRequest('/auth/reset-password/check', {
     method: 'POST',

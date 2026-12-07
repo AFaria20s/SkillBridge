@@ -126,6 +126,23 @@ export async function sendMail({ to, subject, text }) {
   console.log(`[mailer] Email para ${to}: ${subject}\n${text}`)
 }
 
+export function sendEmailVerificationEmail({ to, name, verifyUrl, expiresInHours }) {
+  return sendMail({
+    to,
+    subject: 'Confirma o teu email — SkillBridge',
+    text: [
+      `Olá ${name},`,
+      '',
+      'Obrigado por te registares no SkillBridge!',
+      `Abre este link para confirmares o teu email e ativares a conta (válido durante ${expiresInHours} horas):`,
+      '',
+      verifyUrl,
+      '',
+      'Se não foste tu que criaste esta conta, ignora este email.',
+    ].join('\n'),
+  })
+}
+
 export function sendPasswordResetEmail({ to, name, resetUrl, expiresInMinutes }) {
   return sendMail({
     to,

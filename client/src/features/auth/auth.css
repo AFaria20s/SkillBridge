@@ -246,6 +246,41 @@
   cursor: progress;
 }
 
+.auth-link-button {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button-secondary {
+  padding: 11px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-h);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.button-secondary:hover:not(:disabled) {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.button-secondary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.auth-resend {
+  display: grid;
+  gap: 12px;
+}
+
 .auth-switch {
   font-size: 14px;
   text-align: center;

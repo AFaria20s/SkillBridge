@@ -68,6 +68,24 @@ const userSchema = new mongoose.Schema(
       type: Date,
       select: false,
     },
+    // tokens de sessão emitidos antes desta data deixam de ser aceites
+    passwordChangedAt: {
+      type: Date,
+      select: false,
+    },
+    // as contas novas começam com false e só ficam ativas depois de confirmar o email.
+    // contas antigas não têm o campo e contam como confirmadas (ver isEmailVerified)
+    emailVerified: {
+      type: Boolean,
+    },
+    emailVerificationTokenHash: {
+      type: String,
+      select: false,
+    },
+    emailVerificationExpiresAt: {
+      type: Date,
+      select: false,
+    },
     course: {
       type: String,
       trim: true,
@@ -99,6 +117,10 @@ const userSchema = new mongoose.Schema(
         delete returnedUser.passwordHash
         delete returnedUser.passwordResetTokenHash
         delete returnedUser.passwordResetExpiresAt
+        delete returnedUser.passwordChangedAt
+        delete returnedUser.emailVerificationTokenHash
+        delete returnedUser.emailVerificationExpiresAt
+        returnedUser.emailVerified = returnedUser.emailVerified !== false
 
         // utilizadores antigos guardavam a disponibilidade como { days, timeSlots }
         if (Array.isArray(returnedUser.availability)) {
@@ -112,6 +134,11 @@ const userSchema = new mongoose.Schema(
     },
   },
 )
+
+// só as contas criadas depois da confirmação de email existir podem estar por confirmar
+export function isEmailVerified(user) {
+  return user.emailVerified !== false
+}
 
 const User = mongoose.model('User', userSchema)
 

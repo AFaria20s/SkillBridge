@@ -3,6 +3,8 @@ import mongoose from 'mongoose'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 
 process.env.JWT_SECRET = 'segredo-dos-testes'
+// os testes registam muitos utilizadores seguidos; o rate-limit.test.js volta a ligar os limites
+process.env.RATE_LIMIT_DISABLED = 'true'
 
 let databaseServer = null
 
