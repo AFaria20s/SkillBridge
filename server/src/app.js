@@ -1,4 +1,5 @@
 import express from 'express'
+import helmet from 'helmet'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Router } from 'express'
@@ -14,6 +15,32 @@ const app = express()
 const currentFile = fileURLToPath(import.meta.url)
 const serverDirectory = path.dirname(currentFile)
 const clientDistDirectory = path.resolve(serverDirectory, '../../client/dist')
+
+// número de proxies à frente do servidor (o Render tem um). Sem isto, o rate limit
+// veria o IP do proxy em vez do IP de quem fez o pedido e bloquearia toda a gente.
+// TRUST_PROXY=false desliga; nunca usar "true" (deixava qualquer um falsificar o IP).
+function trustProxySetting(value = process.env.TRUST_PROXY ?? '1') {
+  if (value === 'false' || value === '0') {
+    return false
+  }
+
+  const hops = Number(value)
+  return Number.isInteger(hops) && hops > 0 ? hops : value
+}
+
+app.set('trust proxy', trustProxySetting())
+
+// cabeçalhos de segurança; a app só carrega recursos do próprio domínio
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        // o Render já serve tudo por HTTPS; em http://localhost isto partia os ficheiros
+        upgradeInsecureRequests: null,
+      },
+    },
+  }),
+)
 
 app.use(express.json())
 

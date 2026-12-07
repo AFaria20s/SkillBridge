@@ -1,6 +1,6 @@
-import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
 import { z } from 'zod'
+import { authenticateToken } from '../middleware/auth.js'
 import Message from '../models/Message.js'
 import Project from '../models/Project.js'
 
@@ -47,7 +47,7 @@ export async function sendSystemMessage(projectId, text) {
 export function registerChatSocket(io) {
   chatServer = io
 
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token
 
     if (!token) {
@@ -55,11 +55,17 @@ export function registerChatSocket(io) {
     }
 
     try {
-      const payload = jwt.verify(token, process.env.JWT_SECRET)
-      socket.data.userId = payload.sub
+      const user = await authenticateToken(token)
+
+      if (!user) {
+        return next(new Error('Invalid or expired token'))
+      }
+
+      socket.data.userId = user.id
       return next()
-    } catch {
-      return next(new Error('Invalid or expired token'))
+    } catch (error) {
+      console.error('Socket authentication failed', error)
+      return next(new Error('Authentication failed'))
     }
   })
 

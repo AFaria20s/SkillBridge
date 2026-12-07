@@ -9,6 +9,7 @@ import { registerUser } from './helpers.js'
 vi.mock('../src/services/mailer.js', () => ({
   sendPasswordResetEmail: vi.fn(),
   sendMail: vi.fn(),
+  sendEmailVerificationEmail: vi.fn(),
 }))
 
 // pede um link de recuperação e devolve o token que seguiria no email

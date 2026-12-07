@@ -61,10 +61,8 @@ export function AuthProvider({ children }) {
     [startSession],
   )
 
-  const signUp = useCallback(
-    async (details) => startSession(await registerRequest(details)),
-    [startSession],
-  )
+  // o registo não inicia sessão: a conta só fica ativa depois de confirmar o email
+  const signUp = useCallback((details) => registerRequest(details), [])
 
   const signOut = useCallback(() => {
     skipValidationRef.current = true

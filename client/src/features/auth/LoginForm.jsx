@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import TextField from '../../components/TextField.jsx'
 import { useAuth } from '../../hooks/useAuth.js'
-import { describeAuthError, translateFieldErrors, validateLogin } from './formUtils.js'
+import ResendVerification from './ResendVerification.jsx'
+import {
+  describeAuthError,
+  EMAIL_NOT_VERIFIED,
+  translateFieldErrors,
+  validateLogin,
+} from './formUtils.js'
 
 export function LoginForm() {
   const navigate = useNavigate()
@@ -15,6 +21,8 @@ export function LoginForm() {
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // email de uma conta que ainda não foi confirmada (mostra o botão de reenvio)
+  const [unverifiedEmail, setUnverifiedEmail] = useState('')
 
   useEffect(() => {
     if (!focusRequestedRef.current) {
@@ -42,6 +50,7 @@ export function LoginForm() {
   async function handleSubmit(event) {
     event.preventDefault()
     setFormError('')
+    setUnverifiedEmail('')
 
     const errors = validateLogin(values)
     setFieldErrors(errors)
@@ -53,14 +62,20 @@ export function LoginForm() {
 
     setIsSubmitting(true)
 
+    const email = values.email.trim().toLowerCase()
+
     try {
       await signIn({
-        email: values.email.trim().toLowerCase(),
+        email,
         password: values.password,
         rememberMe,
       })
       navigate('/app', { replace: true })
     } catch (error) {
+      if (error.code === EMAIL_NOT_VERIFIED) {
+        setUnverifiedEmail(email)
+      }
+
       const serverFieldErrors = translateFieldErrors(error.fieldErrors)
 
       if (Object.keys(serverFieldErrors).length > 0) {
@@ -81,6 +96,8 @@ export function LoginForm() {
           {formError}
         </p>
       ) : null}
+
+      {unverifiedEmail ? <ResendVerification key={unverifiedEmail} email={unverifiedEmail} /> : null}
 
       <TextField
         label="Email institucional"

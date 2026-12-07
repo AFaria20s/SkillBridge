@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import TextField from '../../components/TextField.jsx'
 import { useAuth } from '../../hooks/useAuth.js'
+import ResendVerification from './ResendVerification.jsx'
 import { BIO_MAX_LENGTH, describeAuthError, translateFieldErrors, validateRegister } from './formUtils.js'
 
 const INITIAL_VALUES = {
@@ -14,7 +15,6 @@ const INITIAL_VALUES = {
 }
 
 export function RegisterForm() {
-  const navigate = useNavigate()
   const { signUp } = useAuth()
   const formRef = useRef(null)
   const focusRequestedRef = useRef(false)
@@ -23,6 +23,8 @@ export function RegisterForm() {
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // depois de criar a conta: email para onde foi o link de confirmação
+  const [registeredEmail, setRegisteredEmail] = useState('')
 
   useEffect(() => {
     if (!focusRequestedRef.current) {
@@ -62,14 +64,15 @@ export function RegisterForm() {
     setIsSubmitting(true)
 
     try {
+      const email = values.email.trim().toLowerCase()
       await signUp({
         name: values.name.trim(),
-        email: values.email.trim().toLowerCase(),
+        email,
         course: values.course.trim() || undefined,
         bio: values.bio.trim() || undefined,
         password: values.password,
       })
-      navigate('/app', { replace: true })
+      setRegisteredEmail(email)
     } catch (error) {
       const serverFieldErrors = translateFieldErrors(error.fieldErrors)
 
@@ -82,6 +85,21 @@ export function RegisterForm() {
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  if (registeredEmail) {
+    return (
+      <div className="auth-form">
+        <p className="form-success" role="status">
+          Conta criada! Enviámos um link de confirmação para <strong>{registeredEmail}</strong>.
+          Abre-o para ativares a conta (vê também a pasta de spam).
+        </p>
+        <ResendVerification email={registeredEmail} />
+        <p className="auth-switch">
+          Já confirmaste? <Link to="/login">Entrar</Link>
+        </p>
+      </div>
+    )
   }
 
   return (

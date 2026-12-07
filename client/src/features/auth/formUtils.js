@@ -11,6 +11,7 @@ const SERVER_FIELD_MESSAGES = {
 }
 
 export const BIO_MAX_LENGTH = 500
+export const EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED'
 
 function emailError(email) {
   if (!email.trim()) {
@@ -117,6 +118,16 @@ export function translateFieldErrors(fieldErrors = {}) {
   )
 }
 
+export function describeTooManyRequests(retryAfterSeconds) {
+  if (!Number.isFinite(retryAfterSeconds) || retryAfterSeconds <= 0) {
+    return 'Fizeste demasiadas tentativas. Espera um pouco e tenta novamente.'
+  }
+
+  const minutes = Math.ceil(retryAfterSeconds / 60)
+  const wait = minutes <= 1 ? '1 minuto' : `${minutes} minutos`
+  return `Fizeste demasiadas tentativas. Tenta novamente daqui a ${wait}.`
+}
+
 export function describeAuthError(error) {
   if (!(error instanceof ApiError)) {
     return 'Ocorreu um erro inesperado. Tenta novamente.'
@@ -132,6 +143,14 @@ export function describeAuthError(error) {
 
   if (error.status === 409) {
     return 'Este email já está registado.'
+  }
+
+  if (error.status === 403 && error.code === EMAIL_NOT_VERIFIED) {
+    return 'Ainda não confirmaste o teu email. Abre o link que te enviámos ou pede um novo.'
+  }
+
+  if (error.status === 429) {
+    return describeTooManyRequests(error.retryAfterSeconds)
   }
 
   if (error.status === 400) {

@@ -1,6 +1,7 @@
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
 import app from '../src/app.js'
+import User from '../src/models/User.js'
 import { registerUser } from './helpers.js'
 
 const validUser = { name: 'Ana', email: 'ana@teste.pt', password: 'password123' }
@@ -15,13 +16,16 @@ describe('GET /api/health', () => {
 })
 
 describe('POST /api/auth/register', () => {
-  it('cria o utilizador e devolve um token, sem a password', async () => {
+  it('cria a conta por confirmar e não inicia sessão', async () => {
     const response = await request(app).post('/api/auth/register').send(validUser)
 
     expect(response.status).toBe(201)
-    expect(response.body.token).toBeTypeOf('string')
-    expect(response.body.user.name).toBe('Ana')
-    expect(response.body.user.passwordHash).toBeUndefined()
+    expect(response.body.token).toBeUndefined()
+    expect(response.body.user).toBeUndefined()
+    expect(response.body.email).toBe('ana@teste.pt')
+
+    const stored = await User.findOne({ email: 'ana@teste.pt' })
+    expect(stored.emailVerified).toBe(false)
   })
 
   it('recusa dados inválidos com 400 e indica os campos', async () => {
@@ -43,8 +47,9 @@ describe('POST /api/auth/register', () => {
 })
 
 describe('POST /api/auth/login', () => {
-  it('entra com as credenciais certas', async () => {
+  it('entra com as credenciais certas depois de confirmar o email', async () => {
     await request(app).post('/api/auth/register').send(validUser)
+    await User.updateOne({ email: validUser.email }, { emailVerified: true })
     const response = await request(app)
       .post('/api/auth/login')
       .send({ email: validUser.email, password: validUser.password })
@@ -52,6 +57,7 @@ describe('POST /api/auth/login', () => {
     expect(response.status).toBe(200)
     expect(response.body.token).toBeTypeOf('string')
     expect(response.body.user.passwordHash).toBeUndefined()
+    expect(response.body.user.emailVerified).toBe(true)
   })
 
   it('recusa uma password errada com 401', async () => {

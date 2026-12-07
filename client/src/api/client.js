@@ -2,11 +2,15 @@ const API_BASE_URL = '/api'
 const TOKEN_STORAGE_KEY = 'skillbridge.token'
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, fieldErrors = {} } = {}) {
+  constructor(message, { status = 0, fieldErrors = {}, retryAfterSeconds = null, code = null } = {}) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.fieldErrors = fieldErrors
+    // código específico do servidor, ex.: 'EMAIL_NOT_VERIFIED'
+    this.code = code
+    // só nas respostas 429 (demasiados pedidos): quanto falta para poder tentar outra vez
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 
@@ -102,6 +106,8 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
     throw new ApiError(payload?.error || 'Ocorreu um erro inesperado.', {
       status: response.status,
       fieldErrors: toFieldErrors(payload),
+      retryAfterSeconds: Number.isFinite(payload?.retryAfterSeconds) ? payload.retryAfterSeconds : null,
+      code: typeof payload?.code === 'string' ? payload.code : null,
     })
   }
 
