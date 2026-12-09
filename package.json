@@ -16,5 +16,5 @@
   "type": "commonjs",
   "private": true,
   "devDependencies": {
-    "concurrently": "^10.0.7"
+  }
 }
