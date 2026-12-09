@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom'
 import { STATUS_LABELS, formatDate, skillLevelLabel } from './projectUtils.js'
 
-export function ProjectCard({ project, isOwner, isBusy, onToggleStatus, onDelete }) {
+export function ProjectCard({ project, compatibility = project.compatibility, isOwner, isBusy, onToggleStatus, onDelete }) {
   const isOpen = project.status === 'open'
   const memberCount = project.members.length
   const fill = Math.min(100, (memberCount / project.maxMembers) * 100)
+  const compatibilityScore = compatibility?.score
+  const compatibilityTone =
+    compatibilityScore >= 75 ? 'high' : compatibilityScore >= 40 ? 'medium' : 'low'
 
   return (
     <article className={`card project-card${isOpen ? '' : ' project-card--closed'}`}>
@@ -14,9 +17,20 @@ export function ProjectCard({ project, isOwner, isBusy, onToggleStatus, onDelete
             {project.title}
           </Link>
         </h2>
-        <span className={`pill pill--dot${isOpen ? ' pill--brand' : ''}`}>
-          {STATUS_LABELS[project.status] ?? project.status}
-        </span>
+        <div className="project-card-badges">
+          {Number.isFinite(compatibilityScore) ? (
+            <span
+              className={`project-compatibility project-compatibility--${compatibilityTone}`}
+              title="Compatibilidade com o teu perfil"
+              aria-label={`${compatibilityScore}% de compatibilidade com o teu perfil`}
+            >
+              {compatibilityScore}%
+            </span>
+          ) : null}
+          <span className={`pill pill--dot${isOpen ? ' pill--brand' : ''}`}>
+            {STATUS_LABELS[project.status] ?? project.status}
+          </span>
+        </div>
       </header>
 
       <p className="project-description">{project.description}</p>

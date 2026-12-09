@@ -41,6 +41,15 @@ describe('ProjectCard', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
+  it('mostra a percentagem de compatibilidade quando está disponível', () => {
+    renderCard({ isOwner: false, compatibility: { score: 82 } })
+
+    expect(screen.getByText('82%')).toBeTruthy()
+    expect(screen.getByLabelText('82% de compatibilidade com o teu perfil').className).toContain(
+      'project-compatibility--high',
+    )
+  })
+
   it('o dono pode fechar e apagar o projeto', () => {
     const onToggleStatus = vi.fn()
     const onDelete = vi.fn()

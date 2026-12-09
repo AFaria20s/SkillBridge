@@ -56,6 +56,37 @@ describe('GET /api/projects', () => {
     expect(bySkill.body.projects.map((project) => project.title)).toEqual(['Jogo de cartas'])
     expect(bySearch.body.projects.map((project) => project.title)).toEqual(['Loja online'])
   })
+
+  it('inclui a compatibilidade calculada para o perfil de quem consulta', async () => {
+    const candidate = await registerUser('Candidate')
+    const owner = await registerUser('Owner')
+    await request(app)
+      .patch('/api/users/me')
+      .set('Authorization', `Bearer ${candidate.token}`)
+      .send({
+        skills: [{ name: 'React', level: 3 }],
+        availability: [{ day: 'mon', period: 'morning' }],
+      })
+    await request(app)
+      .patch('/api/users/me')
+      .set('Authorization', `Bearer ${owner.token}`)
+      .send({ availability: [{ day: 'mon', period: 'morning' }] })
+    await createProject(owner, {
+      title: 'Projeto React',
+      requiredSkills: [{ name: 'React', level: 3 }],
+    })
+
+    const response = await request(app).get('/api/projects').set('Authorization', `Bearer ${candidate.token}`)
+
+    expect(response.status).toBe(200)
+    expect(response.body.projects[0].compatibility.score).toBe(100)
+    expect(response.body.projects[0].compatibility.criteria).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ key: 'skills', score: 100 }),
+        expect.objectContaining({ key: 'availability', score: 100 }),
+      ]),
+    )
+  })
 })
 
 describe('GET /api/projects/:id', () => {
