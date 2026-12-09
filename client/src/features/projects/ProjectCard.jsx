@@ -1,18 +1,20 @@
-import { STATUS_LABELS, formatDate, skillLevelLabel } from './projectUtils.js'
 import { Link } from 'react-router-dom'
+import { STATUS_LABELS, formatDate, skillLevelLabel } from './projectUtils.js'
 
 export function ProjectCard({ project, isOwner, isBusy, onToggleStatus, onDelete }) {
   const isOpen = project.status === 'open'
+  const memberCount = project.members.length
+  const fill = Math.min(100, (memberCount / project.maxMembers) * 100)
 
   return (
-    <article className="project-card">
+    <article className={`card project-card${isOpen ? '' : ' project-card--closed'}`}>
       <header className="project-card-header">
         <h2>
           <Link className="project-title-link" to={`/app/projetos/${project.id}`}>
             {project.title}
           </Link>
         </h2>
-        <span className={`project-status project-status--${project.status}`}>
+        <span className={`pill pill--dot${isOpen ? ' pill--brand' : ''}`}>
           {STATUS_LABELS[project.status] ?? project.status}
         </span>
       </header>
@@ -33,10 +35,15 @@ export function ProjectCard({ project, isOwner, isBusy, onToggleStatus, onDelete
       ) : null}
 
       <dl className="project-meta">
-        <div>
+        <div className="project-meta-capacity">
           <dt>Membros</dt>
           <dd>
-            {project.members.length}/{project.maxMembers}
+            <span>
+              {memberCount}/{project.maxMembers}
+            </span>
+            <span className="capacity-bar" aria-hidden="true">
+              <span style={{ width: `${fill}%` }} />
+            </span>
           </dd>
         </div>
         <div>
@@ -53,7 +60,7 @@ export function ProjectCard({ project, isOwner, isBusy, onToggleStatus, onDelete
         <div className="project-actions">
           <button
             type="button"
-            className="button-secondary"
+            className="button-secondary button--sm"
             onClick={() => onToggleStatus(project)}
             disabled={isBusy}
           >
@@ -61,7 +68,7 @@ export function ProjectCard({ project, isOwner, isBusy, onToggleStatus, onDelete
           </button>
           <button
             type="button"
-            className="button-danger"
+            className="button-ghost button--sm project-delete"
             onClick={() => onDelete(project)}
             disabled={isBusy}
           >

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { updateMyProfile } from '../api/users.js'
 import AvailabilityGrid from '../features/profile/AvailabilityGrid.jsx'
 import ProfileCard from '../features/profile/ProfileCard.jsx'
-import { CalendarIcon, SkillsIcon } from '../features/profile/SectionIcon.jsx'
 import SkillPicker from '../features/profile/SkillPicker.jsx'
 import { addSkill, cycleSkill, describeProfileError, toggleSlot } from '../features/profile/profileUtils.js'
 import { useAuth } from '../hooks/useAuth.js'
@@ -112,9 +111,9 @@ export function ProfilePage() {
   }
 
   return (
-    <section className="profile-page">
-      <header className="profile-header">
-        <h1>O meu perfil</h1>
+    <div className="page page--narrow profile-page">
+      <header className="page-header profile-header">
+        <h1 className="page-title">O meu perfil</h1>
         <p className={`profile-save-status profile-save-status--${saveState.status}`} role="status">
           {saveState.status === 'error' ? saveState.error : SAVE_MESSAGES[saveState.status] ?? ''}
         </p>
@@ -124,25 +123,22 @@ export function ProfilePage() {
 
       <section className="profile-section" aria-labelledby="profile-skills-title">
         <div className="profile-section-heading">
-          <SkillsIcon />
-          <h2 id="profile-skills-title">Competências</h2>
+          <h2 id="profile-skills-title" className="section-title">Competências</h2>
           <span className="profile-counter">{skills.length} {skills.length === 1 ? 'ativa' : 'ativas'}</span>
         </div>
         <p className="profile-section-text">
-          Clica nas tuas linguagens e ferramentas para ajustar o grau de domínio no projeto.
+          Toca numa competência para subir o nível: básico, intermédio, avançado. Um quarto toque remove-a.
         </p>
         <SkillPicker
           skills={skills}
           onToggle={(name) => changeSkills(cycleSkill(skills, name))}
           onAdd={(name) => changeSkills(addSkill(skills, name))}
         />
-        <p className="profile-hint">Toca para mudar o nível: básico, intermédio, avançado.</p>
       </section>
 
       <section className="profile-section" aria-labelledby="profile-availability-title">
         <div className="profile-section-heading">
-          <CalendarIcon />
-          <h2 id="profile-availability-title">Disponibilidade semanal</h2>
+          <h2 id="profile-availability-title" className="section-title">Disponibilidade semanal</h2>
         </div>
         <p className="profile-section-text">
           Marca os períodos em que tens disponibilidade real para reuniões e trabalho conjunto.
@@ -152,7 +148,7 @@ export function ProfilePage() {
           onToggle={(day, period) => changeAvailability(toggleSlot(availability, day, period))}
         />
       </section>
-    </section>
+    </div>
   )
 }
 

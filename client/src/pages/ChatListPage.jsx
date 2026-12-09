@@ -1,93 +1,98 @@
-import { useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { listProjects } from '../api/projects.js'
+import Icon from '../components/Icon.jsx'
+import { SkeletonList } from '../components/Skeleton.jsx'
+import StateMessage from '../components/StateMessage.jsx'
 import { describeProjectError } from '../features/projects/projectUtils.js'
+import { useApiResource } from '../hooks/useApiResource.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { isNetworkError } from '../utils/errors.js'
+import { pluralize } from '../utils/format.js'
 import '../features/chat/chat.css'
-import '../features/projects/projects.css'
 
 // lista dos projetos de que o utilizador é membro, cada um com o seu chat
 export function ChatListPage() {
-  const { user, token, signOut } = useAuth()
-  const [projects, setProjects] = useState(null)
-  const [error, setError] = useState('')
+  const { user, token } = useAuth()
 
-  useEffect(() => {
-    let cancelled = false
-
-    listProjects(token)
-      .then((payload) => {
-        if (cancelled) {
-          return
-        }
-
+  const loadMyProjects = useCallback(
+    () =>
+      listProjects(token).then((payload) =>
         // o chat só está disponível para os membros do projeto
-        const myProjects = payload.projects.filter((project) =>
-          project.members.some((member) => member.id === user.id),
-        )
-        setProjects(myProjects)
-      })
-      .catch((requestError) => {
-        if (cancelled) {
-          return
-        }
+        payload.projects.filter((project) => project.members.some((member) => member.id === user.id)),
+      ),
+    [token, user.id],
+  )
+  const { data: projects, error, isLoading, reload } = useApiResource(loadMyProjects)
 
-        if (requestError.status === 401) {
-          signOut()
-          return
-        }
-
-        setError(describeProjectError(requestError))
-      })
-
-    return () => {
-      cancelled = true
+  function renderContent() {
+    if (error) {
+      return (
+        <StateMessage
+          variant={isNetworkError(error) ? 'offline' : 'error'}
+          title="Não foi possível carregar os chats"
+          actions={
+            <button type="button" className="button-secondary" onClick={reload}>
+              <Icon name="refresh" size={18} />
+              Tentar novamente
+            </button>
+          }
+        >
+          {describeProjectError(error)}
+        </StateMessage>
+      )
     }
-  }, [token, user.id, signOut])
 
-  if (error) {
-    return (
-      <div className="chat-page">
-        <div className="projects-empty" role="alert">
-          <p>{error}</p>
-        </div>
-      </div>
-    )
-  }
+    if (isLoading) {
+      return <SkeletonList count={3} variant="row" label="A carregar os teus chats…" />
+    }
 
-  if (!projects) {
+    if (projects.length === 0) {
+      return (
+        <StateMessage
+          icon="chat"
+          title="Ainda não estás em nenhuma equipa"
+          actions={
+            <Link to="/app/projetos" className="button-primary">
+              Explorar projetos
+            </Link>
+          }
+        >
+          Cada projeto tem um chat só para a equipa. Entra num projeto para começar a conversar.
+        </StateMessage>
+      )
+    }
+
     return (
-      <div className="loading-screen" role="status" aria-live="polite">
-        <span className="spinner" aria-hidden="true" />
-        <span>A carregar os teus chats…</span>
-      </div>
+      <ul className="chat-project-list">
+        {projects.map((project) => (
+          <li key={project.id}>
+            <Link to={`/app/chat/${project.id}`} className="chat-project-link">
+              <span className="chat-project-avatar" aria-hidden="true">
+                {project.title.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="chat-project-text">
+                <strong>{project.title}</strong>
+                <span>{pluralize(project.members.length, 'membro', 'membros')}</span>
+              </span>
+              <Icon name="arrowRight" size={18} strokeWidth={1.5} />
+            </Link>
+          </li>
+        ))}
+      </ul>
     )
   }
 
   return (
-    <div className="chat-page">
-      <header>
-        <h1>Chat</h1>
-        <p className="projects-subtitle">Fala com a equipa de cada projeto em que participas.</p>
+    <div className="page page--narrow">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Chat</h1>
+          <p className="page-subtitle">Fala com a equipa de cada projeto em que participas.</p>
+        </div>
       </header>
 
-      {projects.length > 0 ? (
-        <ul className="chat-project-list">
-          {projects.map((project) => (
-            <li key={project.id}>
-              <Link to={`/app/chat/${project.id}`} className="chat-project-link">
-                <strong>{project.title}</strong>
-                <span>{project.members.length} membros</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="projects-empty">
-          <p>Ainda não fazes parte de nenhum projeto.</p>
-          <Link to="/app/projetos" className="button-secondary">Ver projetos</Link>
-        </div>
-      )}
+      {renderContent()}
     </div>
   )
 }

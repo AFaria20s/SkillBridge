@@ -5,12 +5,20 @@ import {
   login as loginRequest,
   register as registerRequest,
 } from '../api/auth.js'
-import { getStoredToken, storeToken } from '../api/client.js'
+import { ApiError, getStoredToken, storeToken } from '../api/client.js'
+
+// só estas respostas significam que o token já não serve; falhas de rede ou do servidor não
+function isInvalidSession(error) {
+  return error instanceof ApiError && [401, 403, 404].includes(error.status)
+}
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => getStoredToken())
   const [user, setUser] = useState(null)
   const [isRestoring, setIsRestoring] = useState(() => Boolean(getStoredToken()))
+  // falha temporária a restaurar a sessão (ex.: sem rede); o token fica guardado para tentar de novo
+  const [restoreError, setRestoreError] = useState(null)
+  const [restoreAttempt, setRestoreAttempt] = useState(0)
   const skipValidationRef = useRef(false)
 
   useEffect(() => {
@@ -29,12 +37,19 @@ export function AuthProvider({ children }) {
           setUser(payload.user)
         }
       })
-      .catch(() => {
-        if (!cancelled) {
+      .catch((error) => {
+        if (cancelled) {
+          return
+        }
+
+        if (isInvalidSession(error)) {
           storeToken(null)
           setToken(null)
           setUser(null)
+          return
         }
+
+        setRestoreError(error)
       })
       .finally(() => {
         if (!cancelled) {
@@ -45,7 +60,13 @@ export function AuthProvider({ children }) {
     return () => {
       cancelled = true
     }
-  }, [token])
+  }, [token, restoreAttempt])
+
+  const retryRestore = useCallback(() => {
+    setRestoreError(null)
+    setIsRestoring(true)
+    setRestoreAttempt((attempt) => attempt + 1)
+  }, [])
 
   const startSession = useCallback((payload, { remember = false } = {}) => {
     skipValidationRef.current = true
@@ -69,6 +90,7 @@ export function AuthProvider({ children }) {
     storeToken(null)
     setToken(null)
     setUser(null)
+    setRestoreError(null)
   }, [])
 
   // usado depois de gravar o perfil, para o resto da app ver os dados novos
@@ -82,12 +104,14 @@ export function AuthProvider({ children }) {
       token,
       isAuthenticated: Boolean(user),
       isRestoring,
+      restoreError,
+      retryRestore,
       signIn,
       signOut,
       signUp,
       updateUser,
     }),
-    [user, token, isRestoring, signIn, signOut, signUp, updateUser],
+    [user, token, isRestoring, restoreError, retryRestore, signIn, signOut, signUp, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

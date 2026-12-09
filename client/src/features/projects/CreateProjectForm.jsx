@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Icon from '../../components/Icon.jsx'
 import TextField from '../../components/TextField.jsx'
 import {
   SKILL_LEVELS,
@@ -113,8 +114,11 @@ export function CreateProjectForm({ onCreate, onCancel }) {
   }
 
   return (
-    <form className="project-form" onSubmit={handleSubmit} noValidate>
-      <h2>Novo projeto</h2>
+    <form className="card project-form" onSubmit={handleSubmit} noValidate>
+      <header className="project-form-header">
+        <h2 className="section-title">Novo projeto</h2>
+        <p className="muted">Uma boa descrição diz o que vão construir e que ritmo esperas da equipa.</p>
+      </header>
 
       {formError ? (
         <p className="form-error" role="alert">
@@ -171,6 +175,7 @@ export function CreateProjectForm({ onCreate, onCancel }) {
 
         <div className="skill-input-row">
           <input
+            className="input"
             type="text"
             placeholder="Ex.: React"
             aria-label="Nome da competência"
@@ -180,6 +185,7 @@ export function CreateProjectForm({ onCreate, onCancel }) {
             maxLength={50}
           />
           <select
+            className="input"
             aria-label="Nível da competência"
             value={skillLevel}
             onChange={(event) => setSkillLevel(event.target.value)}
@@ -213,7 +219,7 @@ export function CreateProjectForm({ onCreate, onCancel }) {
                   onClick={() => handleRemoveSkill(skill.name)}
                   aria-label={`Remover ${skill.name}`}
                 >
-                  ×
+                  <Icon name="close" size={14} />
                 </button>
               </li>
             ))}
@@ -225,7 +231,7 @@ export function CreateProjectForm({ onCreate, onCancel }) {
         <button type="submit" className="button-primary" disabled={isSubmitting}>
           {isSubmitting ? 'A criar…' : 'Criar projeto'}
         </button>
-        <button type="button" className="button-secondary" onClick={onCancel}>
+        <button type="button" className="button-ghost" onClick={onCancel}>
           Cancelar
         </button>
       </div>

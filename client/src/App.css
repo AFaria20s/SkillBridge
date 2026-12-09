@@ -1,134 +1,125 @@
-.loading-screen {
-  flex: 1;
+/* Página inicial da área autenticada. */
+
+.home-nudge {
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 14px;
-  font-size: 14px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   color: var(--text);
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-border);
+  transition: box-shadow var(--duration-fast) ease-out;
 }
 
-.spinner {
-  width: 28px;
-  height: 28px;
-  border: 3px solid var(--border);
-  border-top-color: var(--brand);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+.home-nudge > .icon:first-child {
+  color: var(--warning);
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+.home-nudge strong {
+  font-weight: var(--weight-semibold);
+  color: var(--text-h);
+}
+
+.home-nudge > .icon:last-child {
+  color: var(--text-muted);
+}
+
+.home-nudge--brand > .icon:first-child {
+  color: var(--brand);
+}
+
+@media (hover: hover) {
+  .home-nudge:hover {
+    text-decoration: none;
+    box-shadow: var(--shadow-border-hover);
   }
 }
 
-.home-page {
-  flex: 1;
+.home-columns {
   display: grid;
-  place-items: center;
-  padding: clamp(20px, 5vw, 56px);
+  gap: var(--space-10);
 }
 
-.placeholder-page {
-  flex: 1;
+.home-section {
   display: grid;
-  place-items: center;
-  padding: clamp(20px, 5vw, 56px);
+  align-content: start;
+  gap: var(--space-3);
 }
 
-.home-card {
-  display: grid;
-  gap: 14px;
-  width: min(560px, 100%);
-  padding: clamp(24px, 4vw, 36px);
-  text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  box-shadow: var(--shadow);
-}
-
-.home-eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--brand);
-}
-
-.home-card h1 {
-  font-size: clamp(24px, 3vw, 30px);
-}
-
-.home-text {
-  font-size: 15px;
-  color: var(--text);
-}
-
-.home-details {
-  display: grid;
-  gap: 10px;
-  margin: 4px 0 8px;
-  padding: 14px 16px;
-  background: var(--surface-muted);
-  border-radius: 12px;
-}
-
-.home-details div {
+.home-section-heading {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
-  font-size: 14px;
+  gap: var(--space-3);
 }
 
-.home-details dt {
-  color: var(--text);
+.home-section-link {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
-.home-details dd {
+.home-list {
+  display: grid;
   margin: 0;
-  font-weight: 600;
-  color: var(--text-h);
-  word-break: break-word;
+  padding: 0;
+  list-style: none;
 }
 
-.button-secondary {
-  justify-self: start;
-  padding: 10px 16px;
-  font: inherit;
-  font-weight: 600;
-  color: var(--text-h);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.button-secondary:hover {
-  color: var(--brand);
-  border-color: var(--brand);
-}
-
-.home-actions {
+.home-list li {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.button-link {
-  padding: 10px 16px;
-  font-weight: 600;
-  color: var(--brand-contrast);
-  background: var(--brand);
-  border-radius: 10px;
-  transition: background-color 0.15s ease;
+.home-list li + li {
+  border-top: 1px solid var(--border);
 }
 
-.button-link:hover {
-  text-decoration: none;
-  background: var(--brand-strong);
+.home-list-main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) 0;
+  color: inherit;
+}
+
+.home-list-main strong {
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  color: var(--text-h);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-list-main span {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .home-list-main:hover {
+    text-decoration: none;
+  }
+
+  .home-list-main:hover strong {
+    color: var(--brand);
+  }
+}
+
+@media (min-width: 960px) {
+  .home-columns {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+}
+
+.restore-error {
+  align-content: center;
+  min-height: 100svh;
 }

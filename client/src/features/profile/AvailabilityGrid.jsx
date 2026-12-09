@@ -1,18 +1,11 @@
+import Icon from '../../components/Icon.jsx'
 import { AVAILABILITY_DAYS, AVAILABILITY_PERIODS, hasSlot } from './profileUtils.js'
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m5 12.5 4.5 4.5L19 7.5" />
-    </svg>
-  )
-}
 
 // sem onToggle a grelha é só de leitura
 export function AvailabilityGrid({ availability, onToggle }) {
   return (
     <div className="availability-grid" role="group" aria-label="Disponibilidade semanal">
-      <span className="availability-corner">Hora</span>
+      <span className="availability-corner" aria-hidden="true" />
       {AVAILABILITY_DAYS.map((day) => (
         <span key={day.value} className="availability-day">
           {day.label}
@@ -27,14 +20,15 @@ export function AvailabilityGrid({ availability, onToggle }) {
           </span>
           {AVAILABILITY_DAYS.map((day) => {
             const isSelected = hasSlot(availability, day.value, period.value)
-            const content = isSelected ? <CheckIcon /> : <span aria-hidden="true">·</span>
+            const content = isSelected ? <Icon name="check" size={18} strokeWidth={2.5} /> : null
+            const className = `availability-cell${isSelected ? ' availability-cell--selected' : ''}`
 
             if (!onToggle) {
               return (
                 <span
                   key={day.value}
                   role="img"
-                  className={`availability-cell availability-cell--readonly${isSelected ? ' availability-cell--selected' : ''}`}
+                  className={`${className} availability-cell--readonly`}
                   aria-label={`${period.label} de ${day.name}: ${isSelected ? 'disponível' : 'indisponível'}`}
                 >
                   {content}
@@ -46,7 +40,7 @@ export function AvailabilityGrid({ availability, onToggle }) {
               <button
                 key={day.value}
                 type="button"
-                className={`availability-cell${isSelected ? ' availability-cell--selected' : ''}`}
+                className={className}
                 aria-pressed={isSelected}
                 aria-label={`${period.label} de ${day.name}`}
                 onClick={() => onToggle(day.value, period.value)}

@@ -6,7 +6,7 @@ export function GuestRoute() {
   const { isAuthenticated, isRestoring } = useAuth()
 
   if (isRestoring) {
-    return <LoadingScreen />
+    return <LoadingScreen message="A carregar a tua sessão…" />
   }
 
   if (isAuthenticated) {

@@ -7,7 +7,7 @@ export function LandingEntry() {
   const { isAuthenticated, isRestoring } = useAuth()
 
   if (isRestoring) {
-    return <LoadingScreen />
+    return <LoadingScreen message="A carregar a tua sessão…" />
   }
 
   // A rota de login centraliza a entrada na aplicação e encaminha sessões válidas para /app.

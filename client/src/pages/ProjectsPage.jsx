@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { deleteProject, listProjects, updateProject, createProject } from '../api/projects.js'
-import { useAuth } from '../hooks/useAuth.js'
+import { useCallback, useState } from 'react'
+import { createProject, deleteProject, listProjects, updateProject } from '../api/projects.js'
+import Icon from '../components/Icon.jsx'
+import { SkeletonList } from '../components/Skeleton.jsx'
+import StateMessage from '../components/StateMessage.jsx'
 import CreateProjectForm from '../features/projects/CreateProjectForm.jsx'
 import ProjectCard from '../features/projects/ProjectCard.jsx'
 import ProjectFilters from '../features/projects/ProjectFilters.jsx'
 import { describeProjectError } from '../features/projects/projectUtils.js'
-import '../features/auth/auth.css'
+import { useApiResource } from '../hooks/useApiResource.js'
+import { useAuth } from '../hooks/useAuth.js'
+import { isNetworkError } from '../utils/errors.js'
 import '../features/projects/projects.css'
 
 const INITIAL_FILTERS = { search: '', skill: '', status: '' }
@@ -20,63 +23,44 @@ function shouldShowProjectDetailsHint() {
   }
 }
 
+function rememberHintDismissed() {
+  try {
+    window.localStorage.setItem(PROJECT_DETAILS_HINT_KEY, 'true')
+  } catch {
+    // Sem localStorage, a dica pode voltar a aparecer numa visita futura.
+  }
+}
+
+function hasActiveFilters(filters) {
+  return Boolean(filters.search || filters.skill || filters.status)
+}
+
 export function ProjectsPage() {
-  const { user, token, signOut } = useAuth()
+  const { user, token } = useAuth()
   const [filters, setFilters] = useState(INITIAL_FILTERS)
-  const [reloadCount, setReloadCount] = useState(0)
-  const [result, setResult] = useState({ requestKey: null, projects: [], error: '' })
+  // muda para limpar o formulário de filtros a partir do estado vazio
+  const [filtersVersion, setFiltersVersion] = useState(0)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [busyProjectId, setBusyProjectId] = useState(null)
   const [actionError, setActionError] = useState('')
   const [showDetailsHint, setShowDetailsHint] = useState(shouldShowProjectDetailsHint)
 
-  // Each combination of filters + reload gets a key; while the stored result
-  // belongs to another key, the list is still loading.
-  const requestKey = `${JSON.stringify(filters)}#${reloadCount}`
-  const isLoading = result.requestKey !== requestKey
-  const isFirstLoad = result.requestKey === null
+  const loadProjects = useCallback(
+    () => listProjects(token, filters).then((payload) => payload.projects),
+    [token, filters],
+  )
+  const { data: projects, error, isLoading, isRefreshing, reload } = useApiResource(loadProjects, {
+    keepPreviousData: true,
+  })
 
-  useEffect(() => {
-    let cancelled = false
+  function dismissHint() {
+    setShowDetailsHint(false)
+    rememberHintDismissed()
+  }
 
-    listProjects(token, filters)
-      .then((payload) => {
-        if (!cancelled) {
-          setResult({ requestKey, projects: payload.projects, error: '' })
-        }
-      })
-      .catch((error) => {
-        if (cancelled) {
-          return
-        }
-
-        if (error.status === 401) {
-          signOut()
-          return
-        }
-
-        setResult({ requestKey, projects: [], error: describeProjectError(error) })
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [token, filters, requestKey, signOut])
-
-  useEffect(() => {
-    if (!showDetailsHint) {
-      return
-    }
-
-    try {
-      window.localStorage.setItem(PROJECT_DETAILS_HINT_KEY, 'true')
-    } catch {
-      // Sem localStorage, a dica pode voltar a aparecer numa visita futura.
-    }
-  }, [showDetailsHint])
-
-  function reload() {
-    setReloadCount((count) => count + 1)
+  function clearFilters() {
+    setFilters(INITIAL_FILTERS)
+    setFiltersVersion((version) => version + 1)
   }
 
   async function handleCreate(project) {
@@ -92,8 +76,8 @@ export function ProjectsPage() {
     try {
       await action()
       reload()
-    } catch (error) {
-      setActionError(describeProjectError(error))
+    } catch (actionFailure) {
+      setActionError(describeProjectError(actionFailure))
     } finally {
       setBusyProjectId(null)
     }
@@ -116,77 +100,72 @@ export function ProjectsPage() {
     return runProjectAction(project, () => deleteProject(token, project.id))
   }
 
-  return (
-    <div className="projects-page">
-      <header className="projects-header">
-        <div>
-          <Link to="/app" className="back-link">
-            ← Início
-          </Link>
-          <h1>Projetos</h1>
-          <p className="projects-subtitle">
-            Explora ideias publicadas ou cria um projeto e encontra as pessoas certas.
+  function renderList() {
+    if (error && !projects) {
+      return (
+        <StateMessage
+          variant={isNetworkError(error) ? 'offline' : 'error'}
+          title="Não foi possível carregar os projetos"
+          actions={
+            <button type="button" className="button-secondary" onClick={reload}>
+              <Icon name="refresh" size={18} />
+              Tentar novamente
+            </button>
+          }
+        >
+          {describeProjectError(error)}
+        </StateMessage>
+      )
+    }
+
+    if (isLoading) {
+      return <SkeletonList count={4} label="A carregar projetos…" />
+    }
+
+    if (projects.length === 0) {
+      return hasActiveFilters(filters) ? (
+        <StateMessage
+          icon="search"
+          title="Nada encontrado"
+          actions={
+            <button type="button" className="button-secondary" onClick={clearFilters}>
+              Limpar filtros
+            </button>
+          }
+        >
+          Nenhum projeto corresponde à pesquisa. Experimenta outra competência ou remove os filtros.
+        </StateMessage>
+      ) : (
+        <StateMessage
+          icon="projects"
+          title="Ainda não há projetos"
+          actions={
+            !isFormOpen ? (
+              <button type="button" className="button-primary" onClick={() => setIsFormOpen(true)}>
+                <Icon name="plus" size={18} />
+                Criar o primeiro
+              </button>
+            ) : null
+          }
+        >
+          Publica uma ideia e diz que competências procuras. As pessoas certas aparecem a seguir.
+        </StateMessage>
+      )
+    }
+
+    return (
+      <>
+        {error ? (
+          <p className="form-error" role="alert">
+            {describeProjectError(error)}
           </p>
-        </div>
-
-        {!isFormOpen ? (
-          <button type="button" className="button-primary" onClick={() => setIsFormOpen(true)}>
-            Novo projeto
-          </button>
         ) : null}
-      </header>
-
-      {isFormOpen ? (
-        <CreateProjectForm onCreate={handleCreate} onCancel={() => setIsFormOpen(false)} />
-      ) : null}
-
-      <ProjectFilters onApply={setFilters} />
-
-      {showDetailsHint ? (
-        <aside className="project-details-hint" aria-label="Dica para ver projetos">
-          <span className="project-details-hint-icon" aria-hidden="true">i</span>
-          <p><strong>Dica:</strong> para ver todos os detalhes, basta clicar no título de um projeto.</p>
-          <button type="button" onClick={() => setShowDetailsHint(false)} aria-label="Fechar dica">
-            ×
-          </button>
-        </aside>
-      ) : null}
-
-      {actionError ? (
-        <p className="form-error" role="alert">
-          {actionError}
-        </p>
-      ) : null}
-
-      {result.error ? (
-        <div className="projects-empty" role="alert">
-          <p>{result.error}</p>
-          <button type="button" className="button-secondary" onClick={reload}>
-            Tentar novamente
-          </button>
-        </div>
-      ) : null}
-
-      {isFirstLoad ? (
-        <div className="loading-screen" role="status" aria-live="polite">
-          <span className="spinner" aria-hidden="true" />
-          <span>A carregar projetos…</span>
-        </div>
-      ) : null}
-
-      {!isFirstLoad && !result.error && result.projects.length === 0 ? (
-        <div className="projects-empty">
-          <p>Não há projetos que correspondam à pesquisa.</p>
-        </div>
-      ) : null}
-
-      {!isFirstLoad && result.projects.length > 0 ? (
         <section
           className="project-grid"
           aria-label="Lista de projetos"
-          aria-busy={isLoading ? 'true' : undefined}
+          aria-busy={isRefreshing ? 'true' : undefined}
         >
-          {result.projects.map((project) => (
+          {projects.map((project) => (
             <ProjectCard
               key={project.id}
               project={project}
@@ -197,7 +176,53 @@ export function ProjectsPage() {
             />
           ))}
         </section>
+      </>
+    )
+  }
+
+  return (
+    <div className="page projects-page">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Projetos</h1>
+          <p className="page-subtitle">
+            Explora ideias publicadas ou cria um projeto e encontra as pessoas certas.
+          </p>
+        </div>
+
+        {!isFormOpen ? (
+          <button type="button" className="button-primary" onClick={() => setIsFormOpen(true)}>
+            <Icon name="plus" size={18} />
+            Novo projeto
+          </button>
+        ) : null}
+      </header>
+
+      {isFormOpen ? (
+        <CreateProjectForm onCreate={handleCreate} onCancel={() => setIsFormOpen(false)} />
       ) : null}
+
+      <div className="projects-toolbar">
+        <ProjectFilters key={filtersVersion} onApply={setFilters} />
+
+        {showDetailsHint ? (
+          <aside className="project-details-hint" aria-label="Dica">
+            <Icon name="info" size={18} strokeWidth={1.5} />
+            <p>Clica no título de um projeto para ver a descrição completa, a equipa e as vagas.</p>
+            <button type="button" className="icon-button" onClick={dismissHint} aria-label="Fechar dica">
+              <Icon name="close" size={16} />
+            </button>
+          </aside>
+        ) : null}
+      </div>
+
+      {actionError ? (
+        <p className="form-error" role="alert">
+          {actionError}
+        </p>
+      ) : null}
+
+      {renderList()}
     </div>
   )
 }

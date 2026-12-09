@@ -1,126 +1,115 @@
-import { useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { getUser } from '../api/users.js'
+import Icon from '../components/Icon.jsx'
 import LoadingScreen from '../components/LoadingScreen.jsx'
+import StateMessage from '../components/StateMessage.jsx'
 import AvailabilityGrid from '../features/profile/AvailabilityGrid.jsx'
 import ProfileCard from '../features/profile/ProfileCard.jsx'
-import { CalendarIcon, SkillsIcon } from '../features/profile/SectionIcon.jsx'
-import { skillLevelLabel } from '../features/projects/projectUtils.js'
+import { useApiResource } from '../hooks/useApiResource.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { describeApiError, isNetworkError } from '../utils/errors.js'
+import { skillLevelLabel } from '../utils/format.js'
 import '../features/profile/profile.css'
 
-function describeLoadError(error) {
-  if (error.status === 404 || error.status === 400) {
-    return 'Este utilizador não existe ou foi removido.'
-  }
-
-  return error.message || 'Não foi possível carregar o perfil.'
+const USER_ERROR_MESSAGES = {
+  400: 'Este utilizador não existe ou foi removido.',
+  404: 'Este utilizador não existe ou foi removido.',
 }
 
 // perfil de leitura de outro utilizador
 export function UserProfilePage() {
   const { userId } = useParams()
   const navigate = useNavigate()
-  const { user, token, signOut } = useAuth()
+  const { user, token } = useAuth()
   const isOwnProfile = userId === user?.id
-  // guarda o id carregado: ao mudar de utilizador volta a mostrar o carregamento
-  const [state, setState] = useState({ userId: null, profile: null, error: '' })
 
-  useEffect(() => {
-    if (isOwnProfile) {
-      return undefined
-    }
-
-    let cancelled = false
-
-    getUser(token, userId)
-      .then((payload) => {
-        if (!cancelled) {
-          setState({ userId, profile: payload.user, error: '' })
-        }
-      })
-      .catch((error) => {
-        if (cancelled) {
-          return
-        }
-
-        if (error.status === 401) {
-          signOut()
-          return
-        }
-
-        setState({ userId, profile: null, error: describeLoadError(error) })
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [isOwnProfile, signOut, token, userId])
+  const loadProfile = useCallback(
+    () => (isOwnProfile ? Promise.resolve(null) : getUser(token, userId).then((payload) => payload.user)),
+    [isOwnProfile, token, userId],
+  )
+  const { data: profile, error, isLoading, reload } = useApiResource(loadProfile)
 
   if (isOwnProfile) {
     return <Navigate to="/app/perfil" replace />
   }
 
-  if (state.userId !== userId) {
-    return <LoadingScreen />
-  }
-
   const backLink = (
-    <button type="button" className="profile-back-link" onClick={() => navigate(-1)}>
-      ← Voltar
+    <button type="button" className="back-link" onClick={() => navigate(-1)}>
+      <Icon name="arrowLeft" size={16} />
+      Voltar
     </button>
   )
 
-  if (state.error) {
+  if (error) {
+    const isMissing = error.status === 404 || error.status === 400
+
     return (
-      <section className="profile-page">
+      <div className="page page--narrow profile-page">
         {backLink}
-        <p className="profile-empty" role="alert">{state.error}</p>
-        <Link to="/app/projetos" className="profile-back-link">Ver projetos</Link>
-      </section>
+        <StateMessage
+          variant={isNetworkError(error) ? 'offline' : 'error'}
+          title="Perfil indisponível"
+          actions={
+            isMissing ? (
+              <Link to="/app/projetos" className="button-secondary">
+                Ver projetos
+              </Link>
+            ) : (
+              <button type="button" className="button-secondary" onClick={reload}>
+                Tentar novamente
+              </button>
+            )
+          }
+        >
+          {describeApiError(error, USER_ERROR_MESSAGES)}
+        </StateMessage>
+      </div>
     )
   }
 
-  const { profile } = state
+  if (isLoading || !profile) {
+    return <LoadingScreen message="A carregar o perfil…" />
+  }
+
   const skills = profile.skills ?? []
 
   return (
-    <section className="profile-page">
+    <div className="page page--narrow profile-page">
       {backLink}
-      <header className="profile-header">
-        <h1>Perfil</h1>
-      </header>
 
       <ProfileCard user={profile} />
 
       <section className="profile-section" aria-labelledby="user-skills-title">
         <div className="profile-section-heading">
-          <SkillsIcon />
-          <h2 id="user-skills-title">Competências</h2>
-          <span className="profile-counter">{skills.length} {skills.length === 1 ? 'ativa' : 'ativas'}</span>
+          <h2 id="user-skills-title" className="section-title">
+            Competências
+          </h2>
+          <span className="profile-counter">
+            {skills.length} {skills.length === 1 ? 'ativa' : 'ativas'}
+          </span>
         </div>
         {skills.length > 0 ? (
           <ul className="profile-skills" aria-label="Competências">
             {skills.map((skill) => (
               <li key={skill.name} className="profile-skill profile-skill--active profile-skill--static">
                 {skill.name}
-                <span className="profile-skill-level">{skillLevelLabel(skill.level)}</span>
+                <span className="profile-skill-text">{skillLevelLabel(skill.level)}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="profile-empty">Ainda não indicou competências.</p>
+          <p className="muted">Ainda não indicou competências.</p>
         )}
       </section>
 
       <section className="profile-section" aria-labelledby="user-availability-title">
-        <div className="profile-section-heading">
-          <CalendarIcon />
-          <h2 id="user-availability-title">Disponibilidade semanal</h2>
-        </div>
+        <h2 id="user-availability-title" className="section-title">
+          Disponibilidade semanal
+        </h2>
         <AvailabilityGrid availability={profile.availability ?? []} />
       </section>
-    </section>
+    </div>
   )
 }
 
