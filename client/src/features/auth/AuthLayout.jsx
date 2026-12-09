@@ -39,8 +39,6 @@ export function AuthLayout({ heading, subheading, children }) {
           </header>
           {children}
         </div>
-
-        <p className="auth-footnote">Projeto académico · SIR 2026/27</p>
       </main>
 
       <aside className="auth-brand" aria-label="Sobre o SkillBridge">

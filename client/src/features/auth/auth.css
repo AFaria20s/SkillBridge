@@ -55,11 +55,6 @@
   color: var(--text-muted);
 }
 
-.auth-footnote {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
 .auth-form {
   display: grid;
   gap: var(--space-4);

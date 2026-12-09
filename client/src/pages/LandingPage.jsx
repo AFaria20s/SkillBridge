@@ -221,7 +221,6 @@ export function LandingPage() {
       <footer className="landing-footer">
         <div className="landing-container landing-footer-inner">
           <BrandMark withName size={24} />
-          <p>Projeto académico · SIR 2026/27</p>
           <nav aria-label="Conta">
             <Link to="/login">Entrar</Link>
             <Link to="/registar">Criar conta</Link>
