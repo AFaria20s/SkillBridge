@@ -1,38 +1,33 @@
-import { useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getProject } from '../api/projects.js'
-import LoadingScreen from '../components/LoadingScreen.jsx'
+import Avatar from '../components/Avatar.jsx'
+import Icon from '../components/Icon.jsx'
+import { Skeleton } from '../components/Skeleton.jsx'
+import StateMessage from '../components/StateMessage.jsx'
 import {
   STATUS_LABELS,
   describeProjectError,
   formatDate,
   skillLevelLabel,
 } from '../features/projects/projectUtils.js'
+import { useApiResource } from '../hooks/useApiResource.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { isNetworkError } from '../utils/errors.js'
+import { pluralize } from '../utils/format.js'
 import '../features/projects/projects.css'
-
-function getInitials(name) {
-  return String(name || '?')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase()
-}
-
 
 function MemberCard({ member, isOwner, isSelf }) {
   const skills = Array.isArray(member.skills) ? member.skills : []
 
   return (
     <li className="project-member">
-      <span className="project-member-avatar" aria-hidden="true">{getInitials(member.name)}</span>
-      <div>
+      <Avatar name={member.name} />
+      <div className="project-member-body">
         <p className="project-member-name">
           {member.name}
-          {isOwner ? <span>Dono do projeto</span> : null}
+          {isOwner ? <span className="pill pill--brand">Dono</span> : null}
+          {isSelf && !isOwner ? <span className="pill">Tu</span> : null}
         </p>
         <p className="project-member-course">{member.course || 'Curso não indicado'}</p>
         {skills.length > 0 ? (
@@ -41,7 +36,7 @@ function MemberCard({ member, isOwner, isSelf }) {
       </div>
       <Link
         to={isSelf ? '/app/perfil' : `/app/utilizadores/${member.id}`}
-        className="project-member-link"
+        className="button-ghost button--sm"
         aria-label={`Ver perfil de ${member.name}`}
       >
         Ver perfil
@@ -50,101 +45,125 @@ function MemberCard({ member, isOwner, isSelf }) {
   )
 }
 
+function DetailsSkeleton() {
+  return (
+    <div className="page project-details-page" role="status" aria-live="polite">
+      <span className="sr-only">A carregar o projeto…</span>
+      <Skeleton width={140} />
+      <div className="project-detail-hero" aria-hidden="true">
+        <div className="skeleton-stack">
+          <Skeleton width={70} height={12} />
+          <Skeleton width="min(420px, 80%)" height={36} />
+          <Skeleton width={200} />
+        </div>
+      </div>
+      <div className="skeleton-stack" aria-hidden="true">
+        <Skeleton width="90%" />
+        <Skeleton width="80%" />
+        <Skeleton width="60%" />
+      </div>
+    </div>
+  )
+}
+
+const backLink = (
+  <Link to="/app/projetos" className="back-link">
+    <Icon name="arrowLeft" size={16} />
+    Todos os projetos
+  </Link>
+)
+
 export function ProjectDetailsPage() {
   const { projectId } = useParams()
-  const { user, token, signOut } = useAuth()
-  const [state, setState] = useState({ loading: true, project: null, error: '' })
+  const { user, token } = useAuth()
 
-  useEffect(() => {
-    let cancelled = false
+  const loadProject = useCallback(
+    () => getProject(token, projectId).then((payload) => payload.project),
+    [token, projectId],
+  )
+  const { data: project, error, isLoading, reload } = useApiResource(loadProject)
 
-    getProject(token, projectId)
-      .then((payload) => {
-        if (!cancelled) {
-          setState({ loading: false, project: payload.project, error: '' })
-        }
-      })
-      .catch((error) => {
-        if (cancelled) {
-          return
-        }
-
-        if (error.status === 401) {
-          signOut()
-          return
-        }
-
-        setState({ loading: false, project: null, error: describeProjectError(error) })
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [projectId, signOut, token])
-
-  if (state.loading) {
-    return <LoadingScreen />
-  }
-
-  if (state.error || !state.project) {
+  if (error) {
     return (
-      <main className="project-details-page project-details-page--empty">
-        <div className="projects-empty" role="alert">
-          <p>{state.error || 'Não foi possível encontrar este projeto.'}</p>
-          <Link to="/app/projetos" className="button-secondary">Voltar aos projetos</Link>
-        </div>
-      </main>
+      <div className="page page--narrow project-details-page">
+        {backLink}
+        <StateMessage
+          variant={isNetworkError(error) ? 'offline' : 'error'}
+          title="Não foi possível abrir este projeto"
+          actions={
+            <button type="button" className="button-secondary" onClick={reload}>
+              <Icon name="refresh" size={18} />
+              Tentar novamente
+            </button>
+          }
+        >
+          {describeProjectError(error)}
+        </StateMessage>
+      </div>
     )
   }
 
-  const { project } = state
+  if (isLoading || !project) {
+    return <DetailsSkeleton />
+  }
+
   const members = Array.isArray(project.members) ? project.members : []
   const memberCount = members.length
+  const freeSpots = Math.max(0, project.maxMembers - memberCount)
   const progress = Math.min(100, (memberCount / project.maxMembers) * 100)
   const isMember = members.some((member) => member.id === user.id)
+  const isOpen = project.status === 'open'
 
   return (
-    <main className="project-details-page">
-      <Link to="/app/projetos" className="project-back-link">← Todos os projetos</Link>
+    <div className="page project-details-page">
+      {backLink}
 
       <header className="project-detail-hero">
-        <div>
-          <p className="project-detail-eyebrow">Projeto</p>
-          <h1>{project.title}</h1>
-          <p className="project-detail-owner">Publicado por <strong>{project.owner?.name ?? 'Utilizador removido'}</strong></p>
+        <p className="eyebrow">Projeto</p>
+        <h1>{project.title}</h1>
+        <div className="project-detail-byline">
+          <span className={`pill pill--dot${isOpen ? ' pill--brand' : ''}`}>
+            {STATUS_LABELS[project.status] ?? project.status}
+          </span>
+          <span>
+            Publicado por <strong>{project.owner?.name ?? 'Utilizador removido'}</strong> a{' '}
+            {formatDate(project.createdAt)}
+          </span>
         </div>
-        <span className={`project-status project-status--${project.status}`}>
-          {STATUS_LABELS[project.status] ?? project.status}
-        </span>
       </header>
 
       <div className="project-detail-layout">
         <div className="project-detail-main">
           <section className="project-detail-section">
-            <h2>Sobre o projeto</h2>
+            <h2 className="section-title">Sobre o projeto</h2>
             <p className="project-detail-description">{project.description}</p>
           </section>
 
           <section className="project-detail-section">
-            <h2>Competências procuradas</h2>
+            <h2 className="section-title">Competências procuradas</h2>
             {project.requiredSkills.length > 0 ? (
               <ul className="project-detail-skills">
                 {project.requiredSkills.map((skill) => (
                   <li key={skill.name}>
                     <span>{skill.name}</span>
-                    <small>Nível {skill.level} · {skillLevelLabel(skill.level)}</small>
+                    <span className="level-meter" aria-label={`Nível ${skill.level}, ${skillLevelLabel(skill.level)}`}>
+                      {[1, 2, 3].map((step) => (
+                        <span key={step} className={step <= skill.level ? 'is-on' : ''} />
+                      ))}
+                      <small aria-hidden="true">{skillLevelLabel(skill.level)}</small>
+                    </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="project-detail-muted">Este projeto não indicou competências específicas.</p>
+              <p className="muted">Este projeto não indicou competências específicas.</p>
             )}
           </section>
 
           <section className="project-detail-section">
             <div className="project-detail-section-heading">
-              <h2>Pessoas no projeto</h2>
-              <span>{memberCount} {memberCount === 1 ? 'pessoa' : 'pessoas'}</span>
+              <h2 className="section-title">Equipa</h2>
+              <span className="muted">{pluralize(memberCount, 'pessoa', 'pessoas')}</span>
             </div>
             {members.length > 0 ? (
               <ul className="project-member-list">
@@ -158,28 +177,41 @@ export function ProjectDetailsPage() {
                 ))}
               </ul>
             ) : (
-              <p className="project-detail-muted">Ainda não há participantes neste projeto.</p>
+              <p className="muted">Ainda não há participantes neste projeto.</p>
             )}
           </section>
         </div>
 
-        <aside className="project-detail-summary" aria-label="Resumo do projeto">
+        <aside className="card project-detail-summary" aria-label="Resumo do projeto">
           <div className="project-capacity">
-            <div className="project-summary-label"><span>Participantes</span><strong>{memberCount}/{project.maxMembers}</strong></div>
-            <div className="project-capacity-bar" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
-            <p>{project.maxMembers - memberCount > 0 ? `${project.maxMembers - memberCount} vagas disponíveis` : 'Projeto completo'}</p>
+            <div className="project-summary-label">
+              <span>Vagas</span>
+              <strong>
+                {memberCount}/{project.maxMembers}
+              </strong>
+            </div>
+            <div className="capacity-bar capacity-bar--lg" aria-hidden="true">
+              <span style={{ width: `${progress}%` }} />
+            </div>
+            <p className="muted">
+              {freeSpots > 0 ? `${pluralize(freeSpots, 'vaga disponível', 'vagas disponíveis')}` : 'Equipa completa'}
+            </p>
           </div>
-          <dl className="project-summary-list">
-            <div><dt>Estado</dt><dd>{STATUS_LABELS[project.status] ?? project.status}</dd></div>
-            <div><dt>Criado em</dt><dd>{formatDate(project.createdAt)}</dd></div>
-            <div><dt>Publicado por</dt><dd>{project.owner?.name ?? '—'}</dd></div>
-          </dl>
-          {project.status === 'closed' ? <p className="project-closed-notice">Este projeto está fechado a novos participantes.</p> : null}
+
+          {!isOpen ? (
+            <p className="project-closed-notice">Este projeto está fechado a novos participantes.</p>
+          ) : null}
+
           {/* só os membros podem abrir o chat da equipa */}
-          {isMember ? <Link to={`/app/chat/${project.id}`} className="button-link">Abrir chat</Link> : null}
+          {isMember ? (
+            <Link to={`/app/chat/${project.id}`} className="button-link">
+              <Icon name="chat" size={18} />
+              Abrir chat da equipa
+            </Link>
+          ) : null}
         </aside>
       </div>
-    </main>
+    </div>
   )
 }
 

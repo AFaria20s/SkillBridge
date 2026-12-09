@@ -77,16 +77,7 @@ export function toggleSlot(availability, day, period) {
     : [...availability, { day, period }]
 }
 
-export function getInitials(name) {
-  return String(name || '?')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase()
-}
+export { getInitials } from '../../utils/initials.js'
 
 export function describeProfileError(error) {
   if (error instanceof ApiError && error.status === 400) {

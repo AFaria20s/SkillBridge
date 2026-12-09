@@ -1,30 +1,63 @@
+import { Link } from 'react-router-dom'
+import BrandMark from '../../components/BrandMark.jsx'
+import Icon from '../../components/Icon.jsx'
+import ThemeToggle from '../../components/ThemeToggle.jsx'
+
+const HIGHLIGHTS = [
+  {
+    icon: 'user',
+    title: 'Um perfil que mostra o que sabes',
+    text: 'Competências com nível e a tua disponibilidade semanal, num só sítio.',
+  },
+  {
+    icon: 'users',
+    title: 'Equipas com as peças certas',
+    text: 'Publica a ideia, diz o que falta e convida quem encaixa.',
+  },
+  {
+    icon: 'chat',
+    title: 'Conversa onde o projeto vive',
+    text: 'Cada projeto tem o seu chat, só para quem está na equipa.',
+  },
+]
+
 export function AuthLayout({ heading, subheading, children }) {
   return (
-    <main className="auth-page">
-      <section className="auth-card">
-        <aside className="auth-brand">
-          <p className="auth-logo">SkillBridge</p>
-          <h1 className="auth-brand-title">Encontra as pessoas certas para o teu projeto.</h1>
-          <p className="auth-brand-text">
-            Cria o teu perfil, mostra o que sabes fazer e participa em projetos onde as
-            tuas competências fazem a diferença.
-          </p>
-          <ul className="auth-brand-points">
-            <li>Perfil com competências e disponibilidade</li>
-            <li>Matching por área e horários</li>
-            <li>Convites e chat em cada projeto</li>
-          </ul>
-        </aside>
+    <div className="auth-page">
+      <main className="auth-panel">
+        <div className="auth-topbar">
+          <Link to="/" className="auth-home-link" aria-label="SkillBridge, página inicial">
+            <BrandMark withName />
+          </Link>
+          <ThemeToggle compact />
+        </div>
 
-        <div className="auth-panel">
+        <div className="auth-panel-inner">
           <header className="auth-panel-header">
-            <h2>{heading}</h2>
+            <h1>{heading}</h1>
             <p className="auth-subtitle">{subheading}</p>
           </header>
           {children}
         </div>
-      </section>
-    </main>
+
+        <p className="auth-footnote">Projeto académico · SIR 2026/27</p>
+      </main>
+
+      <aside className="auth-brand" aria-label="Sobre o SkillBridge">
+        <p className="auth-brand-title">Encontra as pessoas certas para o teu projeto.</p>
+        <ul className="auth-brand-points">
+          {HIGHLIGHTS.map((item) => (
+            <li key={item.title}>
+              <Icon name={item.icon} size={20} strokeWidth={1.5} />
+              <div>
+                <strong>{item.title}</strong>
+                <p>{item.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
   )
 }
 

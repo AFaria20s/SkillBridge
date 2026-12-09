@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { getInitials } from './profileUtils.js'
+import Avatar from '../../components/Avatar.jsx'
+import TextField from '../../components/TextField.jsx'
 
 export function ProfileCard({ user, isSaving, onSave }) {
   const [isEditing, setIsEditing] = useState(false)
@@ -24,45 +25,64 @@ export function ProfileCard({ user, isSaving, onSave }) {
   }
 
   return (
-    <section className="profile-card">
+    <section className="profile-card" aria-label="Identificação">
       <div className="profile-card-identity">
-        <span className="profile-avatar" aria-hidden="true">
-          {getInitials(user.name)}
-          <span className="profile-avatar-badge" />
-        </span>
+        <Avatar name={user.name} size="lg" />
         <div className="profile-card-text">
           <h2>{user.name}</h2>
           <p>{user.course || 'Curso não indicado'}</p>
         </div>
         {/* sem onSave o cartão é só de leitura (perfil de outra pessoa) */}
         {onSave && !isEditing ? (
-          <button type="button" className="profile-edit-button" onClick={startEditing}>
+          <button type="button" className="button-secondary button--sm" onClick={startEditing}>
             Editar
           </button>
         ) : null}
       </div>
 
       {!isEditing && user.bio ? <p className="profile-bio">{user.bio}</p> : null}
+      {!isEditing && !user.bio && onSave ? (
+        <p className="profile-bio profile-bio--empty">
+          Ainda não escreveste uma bio. Duas frases sobre o que gostas de fazer ajudam as equipas a
+          conhecer-te.
+        </p>
+      ) : null}
 
       {isEditing ? (
-        <form className="profile-edit-form" onSubmit={handleSubmit}>
-          <label>
-            Nome
-            <input name="name" value={values.name} onChange={handleChange} minLength={2} maxLength={100} required />
-          </label>
-          <label>
-            Curso
-            <input name="course" value={values.course} onChange={handleChange} maxLength={150} placeholder="Ex.: Eng. Informática · 3.º ano" />
-          </label>
-          <label>
-            Bio
-            <textarea name="bio" value={values.bio} onChange={handleChange} maxLength={500} rows={3} />
-          </label>
+        <form className="card profile-edit-form" onSubmit={handleSubmit}>
+          <TextField
+            label="Nome"
+            name="name"
+            value={values.name}
+            onChange={handleChange}
+            minLength={2}
+            maxLength={100}
+            required
+            autoFocus
+          />
+          <TextField
+            label="Curso"
+            name="course"
+            value={values.course}
+            onChange={handleChange}
+            maxLength={150}
+            placeholder="Ex.: Eng. Informática · 3.º ano"
+          />
+          <TextField
+            label="Bio"
+            name="bio"
+            multiline
+            value={values.bio}
+            onChange={handleChange}
+            maxLength={500}
+            rows={3}
+            hint={`${values.bio.length}/500`}
+          />
           <div className="profile-edit-actions">
-            <button type="button" className="button-secondary" onClick={() => setIsEditing(false)} disabled={isSaving}>
+            <button type="button" className="button-ghost" onClick={() => setIsEditing(false)} disabled={isSaving}>
               Cancelar
             </button>
-            <button type="submit" className="button-primary" disabled={isSaving}>
+            <button type="submit" className="button-primary" disabled={isSaving} aria-busy={isSaving ? 'true' : undefined}>
               {isSaving ? 'A guardar…' : 'Guardar'}
             </button>
           </div>

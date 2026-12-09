@@ -1,3 +1,5 @@
+import Avatar from '../../components/Avatar.jsx'
+
 // frase que explica o convite a quem tem de decidir
 function describeInvitation(invitation) {
   const projectTitle = invitation.project?.title ?? 'um projeto removido'
@@ -5,40 +7,48 @@ function describeInvitation(invitation) {
   const creatorName = invitation.createdBy?.name ?? 'Utilizador removido'
 
   if (invitation.status === 'pending_user') {
-    return `${creatorName} convidou-te para o projeto "${projectTitle}".`
+    return { actor: creatorName, text: <>convidou-te para <strong>{projectTitle}</strong></> }
   }
 
   if (invitation.type === 'request') {
-    return `${userName} pediu para entrar no projeto "${projectTitle}".`
+    return { actor: userName, text: <>pediu para entrar em <strong>{projectTitle}</strong></> }
   }
 
-  return `${creatorName} quer convidar ${userName} para o projeto "${projectTitle}".`
+  return {
+    actor: creatorName,
+    text: (
+      <>
+        quer convidar {userName} para <strong>{projectTitle}</strong>
+      </>
+    ),
+  }
 }
 
 // convite ou pedido pendente com os botões para aceitar e recusar
 export function InvitationCard({ invitation, isBusy, onAccept, onDecline }) {
-  let acceptLabel = 'Aprovar'
-
-  if (invitation.status === 'pending_user') {
-    acceptLabel = 'Aceitar'
-  }
+  const acceptLabel = invitation.status === 'pending_user' ? 'Aceitar' : 'Aprovar'
+  const { actor, text } = describeInvitation(invitation)
 
   return (
-    <li className="invitation-card">
-      <p>{describeInvitation(invitation)}</p>
+    <li className="card invitation-card">
+      <Avatar name={actor} />
+      <p className="invitation-text">
+        <strong>{actor}</strong> {text}
+      </p>
 
       <div className="invitation-actions">
         <button
           type="button"
-          className="button-primary"
+          className="button-primary button--sm"
           disabled={isBusy}
+          aria-busy={isBusy ? 'true' : undefined}
           onClick={() => onAccept(invitation)}
         >
           {acceptLabel}
         </button>
         <button
           type="button"
-          className="button-secondary"
+          className="button-ghost button--sm"
           disabled={isBusy}
           onClick={() => onDecline(invitation)}
         >

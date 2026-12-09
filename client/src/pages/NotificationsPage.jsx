@@ -1,87 +1,45 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import { ApiError } from '../api/client.js'
 import { acceptInvitation, declineInvitation, listInvitations } from '../api/invitations.js'
 import { listNotifications, markNotificationAsRead } from '../api/notifications.js'
+import Icon from '../components/Icon.jsx'
+import { SkeletonList } from '../components/Skeleton.jsx'
+import StateMessage from '../components/StateMessage.jsx'
 import InvitationCard from '../features/invitations/InvitationCard.jsx'
 import NotificationItem from '../features/invitations/NotificationItem.jsx'
+import { useApiResource } from '../hooks/useApiResource.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { describeApiError, isNetworkError } from '../utils/errors.js'
 import '../features/invitations/invitations.css'
-import '../features/projects/projects.css'
 
-// traduz os erros do servidor para mensagens em português
+const INVITATION_ERROR_MESSAGES = {
+  403: 'Não tens permissão para responder a este convite.',
+  404: 'Este convite ou projeto já não existe.',
+  409: 'Este convite já não está pendente ou o projeto já está completo.',
+}
+
 function describeError(error) {
-  if (!(error instanceof ApiError)) {
-    return 'Ocorreu um erro inesperado. Tenta novamente.'
-  }
-
-  if (error.status === 0) {
-    return error.message
-  }
-
-  if (error.status === 403) {
-    return 'Não tens permissão para responder a este convite.'
-  }
-
-  if (error.status === 404) {
-    return 'Este convite ou projeto já não existe.'
-  }
-
-  if (error.status === 409) {
-    return 'Este convite já não está pendente ou o projeto já está completo.'
-  }
-
-  return 'O servidor falhou. Tenta novamente daqui a pouco.'
+  return describeApiError(error, INVITATION_ERROR_MESSAGES)
 }
 
 // página com os convites por decidir e a lista de notificações
 export function NotificationsPage() {
-  const { token, signOut } = useAuth()
+  const { token } = useAuth()
   const { refreshUnreadCount } = useOutletContext()
-  const [reloadCount, setReloadCount] = useState(0)
-  const [data, setData] = useState(null)
-  const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
   const [busyInvitationId, setBusyInvitationId] = useState(null)
 
-  // carrega os convites e as notificações ao abrir a página e depois de cada ação
-  useEffect(() => {
-    let cancelled = false
-
-    Promise.all([listInvitations(token), listNotifications(token)])
-      .then(([invitationsPayload, notificationsPayload]) => {
-        if (cancelled) {
-          return
-        }
-
-        setData({
-          received: invitationsPayload.received,
-          pendingApproval: invitationsPayload.pendingApproval,
+  const loadAll = useCallback(
+    () =>
+      Promise.all([listInvitations(token), listNotifications(token)]).then(
+        ([invitationsPayload, notificationsPayload]) => ({
+          invitations: [...invitationsPayload.received, ...invitationsPayload.pendingApproval],
           notifications: notificationsPayload.notifications,
-        })
-        setLoadError('')
-      })
-      .catch((error) => {
-        if (cancelled) {
-          return
-        }
-
-        if (error.status === 401) {
-          signOut()
-          return
-        }
-
-        setLoadError(describeError(error))
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [token, signOut, reloadCount])
-
-  function reload() {
-    setReloadCount((count) => count + 1)
-  }
+        }),
+      ),
+    [token],
+  )
+  const { data, error, isLoading, reload, setData } = useApiResource(loadAll, { keepPreviousData: true })
 
   // aceita ou recusa um convite e volta a carregar a página
   async function answerInvitation(invitation, answer) {
@@ -91,19 +49,12 @@ export function NotificationsPage() {
     try {
       await answer(token, invitation.id)
       reload()
-    } catch (error) {
-      setActionError(describeError(error))
+      refreshUnreadCount()
+    } catch (answerError) {
+      setActionError(describeError(answerError))
     } finally {
       setBusyInvitationId(null)
     }
-  }
-
-  function handleAccept(invitation) {
-    return answerInvitation(invitation, acceptInvitation)
-  }
-
-  function handleDecline(invitation) {
-    return answerInvitation(invitation, declineInvitation)
   }
 
   // marca como lida só nesta lista e atualiza o sino
@@ -112,8 +63,8 @@ export function NotificationsPage() {
 
     try {
       await markNotificationAsRead(token, notification.id)
-    } catch (error) {
-      setActionError(describeError(error))
+    } catch (markError) {
+      setActionError(describeError(markError))
       return
     }
 
@@ -126,36 +77,49 @@ export function NotificationsPage() {
     refreshUnreadCount()
   }
 
-  if (loadError) {
+  const header = (
+    <header className="page-header">
+      <div>
+        <h1 className="page-title">Notificações</h1>
+        <p className="page-subtitle">Convites por responder e novidades dos teus projetos.</p>
+      </div>
+    </header>
+  )
+
+  if (error && !data) {
     return (
-      <div className="notifications-page">
-        <div className="projects-empty" role="alert">
-          <p>{loadError}</p>
-          <button type="button" className="button-secondary" onClick={reload}>
-            Tentar novamente
-          </button>
-        </div>
+      <div className="page page--narrow">
+        {header}
+        <StateMessage
+          variant={isNetworkError(error) ? 'offline' : 'error'}
+          title="Não foi possível carregar as notificações"
+          actions={
+            <button type="button" className="button-secondary" onClick={reload}>
+              <Icon name="refresh" size={18} />
+              Tentar novamente
+            </button>
+          }
+        >
+          {describeError(error)}
+        </StateMessage>
       </div>
     )
   }
 
-  if (!data) {
+  if (isLoading) {
     return (
-      <div className="loading-screen" role="status" aria-live="polite">
-        <span className="spinner" aria-hidden="true" />
-        <span>A carregar notificações…</span>
+      <div className="page page--narrow">
+        {header}
+        <SkeletonList count={3} variant="row" label="A carregar notificações…" />
       </div>
     )
   }
 
-  const invitations = [...data.received, ...data.pendingApproval]
+  const unread = data.notifications.filter((notification) => !notification.read).length
 
   return (
-    <div className="notifications-page">
-      <header>
-        <h1>Notificações</h1>
-        <p className="projects-subtitle">Convites por responder e novidades dos teus projetos.</p>
-      </header>
+    <div className="page page--narrow">
+      {header}
 
       {actionError ? (
         <p className="form-error" role="alert">
@@ -163,31 +127,38 @@ export function NotificationsPage() {
         </p>
       ) : null}
 
-      <section className="notifications-section">
-        <h2>Convites</h2>
-
-        {invitations.length > 0 ? (
+      {data.invitations.length > 0 ? (
+        <section className="notifications-section" aria-labelledby="invitations-title">
+          <div className="notifications-section-heading">
+            <h2 id="invitations-title" className="section-title">
+              À espera da tua resposta
+            </h2>
+            <span className="pill pill--brand">{data.invitations.length}</span>
+          </div>
           <ul className="notifications-list">
-            {invitations.map((invitation) => (
+            {data.invitations.map((invitation) => (
               <InvitationCard
                 key={invitation.id}
                 invitation={invitation}
                 isBusy={busyInvitationId === invitation.id}
-                onAccept={handleAccept}
-                onDecline={handleDecline}
+                onAccept={(item) => answerInvitation(item, acceptInvitation)}
+                onDecline={(item) => answerInvitation(item, declineInvitation)}
               />
             ))}
           </ul>
-        ) : (
-          <p className="project-detail-muted">Não tens convites por responder.</p>
-        )}
-      </section>
+        </section>
+      ) : null}
 
-      <section className="notifications-section">
-        <h2>Atividade</h2>
+      <section className="notifications-section" aria-labelledby="activity-title">
+        <div className="notifications-section-heading">
+          <h2 id="activity-title" className="section-title">
+            Atividade
+          </h2>
+          {unread > 0 ? <span className="muted">{unread} por ler</span> : null}
+        </div>
 
         {data.notifications.length > 0 ? (
-          <ul className="notifications-list">
+          <ul className="activity-list">
             {data.notifications.map((notification) => (
               <NotificationItem
                 key={notification.id}
@@ -197,7 +168,11 @@ export function NotificationsPage() {
             ))}
           </ul>
         ) : (
-          <p className="project-detail-muted">Ainda não tens notificações.</p>
+          <StateMessage icon="bell" title="Tudo em dia">
+            {data.invitations.length === 0
+              ? 'Não tens convites nem novidades. Quando alguém te convidar ou responder a um pedido, aparece aqui.'
+              : 'Ainda não há atividade nos teus projetos.'}
+          </StateMessage>
         )}
       </section>
     </div>

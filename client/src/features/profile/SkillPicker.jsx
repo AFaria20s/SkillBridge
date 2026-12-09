@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { skillLevelLabel } from '../projects/projectUtils.js'
+import Icon from '../../components/Icon.jsx'
+import { skillLevelLabel } from '../../utils/format.js'
 import { buildSkillOptions } from './profileUtils.js'
 
 export function SkillPicker({ skills, onToggle, onAdd }) {
@@ -32,7 +33,15 @@ export function SkillPicker({ skills, onToggle, onAdd }) {
                 onClick={() => onToggle(option.name)}
               >
                 {option.name}
-                {isActive ? <span className="profile-skill-level">{skillLevelLabel(option.level)}</span> : null}
+                {isActive ? (
+                  <span className="profile-skill-level" aria-hidden="true">
+                    {[1, 2, 3].map((step) => (
+                      <span key={step} className={step <= option.level ? 'is-on' : ''} />
+                    ))}
+                  </span>
+                ) : (
+                  <Icon name="plus" size={14} />
+                )}
               </button>
             </li>
           )
@@ -41,6 +50,7 @@ export function SkillPicker({ skills, onToggle, onAdd }) {
 
       <form className="profile-skill-add" onSubmit={handleSubmit}>
         <input
+          className="input"
           type="text"
           aria-label="Nova competência"
           placeholder="Outra competência (ex.: Java)"
@@ -48,7 +58,7 @@ export function SkillPicker({ skills, onToggle, onAdd }) {
           maxLength={50}
           onChange={(event) => setNewSkill(event.target.value)}
         />
-        <button type="submit" className="button-secondary">
+        <button type="submit" className="button-secondary" disabled={!newSkill.trim()}>
           Adicionar
         </button>
       </form>

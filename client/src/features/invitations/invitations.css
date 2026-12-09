@@ -1,82 +1,124 @@
-.notifications-page {
-  flex: 1;
-  display: grid;
-  align-content: start;
-  gap: 20px;
-  width: min(760px, 100%);
-  margin: 0 auto;
-  padding: clamp(16px, 4vw, 40px);
-}
-
-.notifications-page h1 {
-  font-size: clamp(26px, 3vw, 34px);
-}
+/* Notificações: convites por responder (cartões) e atividade (lista leve). */
 
 .notifications-section {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
-.notifications-section h2 {
-  font-size: 19px;
+.notifications-section-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.notifications-section-heading .muted {
+  margin-left: auto;
+  font-size: var(--text-sm);
 }
 
 .notifications-list {
   display: grid;
-  gap: 10px;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* convite pendente */
+/* ---------- Convite pendente ---------- */
+
 .invitation-card {
   display: grid;
-  gap: 12px;
-  padding: 16px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3) var(--space-3);
+  padding: var(--space-4);
+}
+
+.invitation-text {
+  color: var(--text);
+}
+
+.invitation-text strong {
+  font-weight: var(--weight-semibold);
   color: var(--text-h);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
 }
 
 .invitation-actions {
+  grid-column: 2;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
-.invitation-actions .button-primary {
-  margin-top: 0;
+@media (min-width: 640px) {
+  .invitation-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .invitation-actions {
+    grid-column: 3;
+  }
 }
 
-/* notificação da lista de atividade */
-.notification-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+/* ---------- Atividade ---------- */
+
+.activity-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.notification-item time {
-  font-size: 13px;
+.activity-item {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
 }
 
-.notification-item--unread {
-  background: var(--brand-soft);
-  border-color: color-mix(in srgb, var(--brand) 35%, transparent);
+.activity-item + .activity-item {
+  border-top: 1px solid var(--border);
 }
 
-.notification-item--unread p {
-  font-weight: 600;
+.activity-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: var(--radius-pill);
+}
+
+.activity-item--unread .activity-dot {
+  background: var(--brand);
+}
+
+.activity-body {
+  display: grid;
+  gap: 2px;
+}
+
+.activity-body p {
+  color: var(--text-muted);
+}
+
+.activity-item--unread .activity-body p {
+  color: var(--text);
+}
+
+.activity-body strong {
+  font-weight: var(--weight-semibold);
   color: var(--text-h);
 }
 
-.notification-item .button-secondary {
-  background: var(--surface);
+.activity-body a {
+  font-weight: var(--weight-semibold);
+}
+
+.activity-body time {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.activity-item .button-ghost {
+  color: var(--text-muted);
 }
