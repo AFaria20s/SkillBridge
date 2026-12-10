@@ -4,6 +4,7 @@ import { getUser } from '../api/users.js'
 import Icon from '../components/Icon.jsx'
 import LoadingScreen from '../components/LoadingScreen.jsx'
 import StateMessage from '../components/StateMessage.jsx'
+import InviteToProject from '../features/invitations/InviteToProject.jsx'
 import AvailabilityGrid from '../features/profile/AvailabilityGrid.jsx'
 import ProfileCard from '../features/profile/ProfileCard.jsx'
 import { useApiResource } from '../hooks/useApiResource.js'
@@ -79,6 +80,8 @@ export function UserProfilePage() {
       {backLink}
 
       <ProfileCard user={profile} />
+
+      <InviteToProject invitedUser={profile} />
 
       <section className="profile-section" aria-labelledby="user-skills-title">
         <div className="profile-section-heading">

@@ -5,6 +5,7 @@ import Avatar from '../components/Avatar.jsx'
 import Icon from '../components/Icon.jsx'
 import { Skeleton } from '../components/Skeleton.jsx'
 import StateMessage from '../components/StateMessage.jsx'
+import ProjectJoinActions from '../features/projects/ProjectJoinActions.jsx'
 import {
   STATUS_LABELS,
   describeProjectError,
@@ -81,7 +82,7 @@ export function ProjectDetailsPage() {
     () => getProject(token, projectId).then((payload) => payload.project),
     [token, projectId],
   )
-  const { data: project, error, isLoading, reload } = useApiResource(loadProject)
+  const { data: project, error, isLoading, reload, setData } = useApiResource(loadProject)
 
   if (error) {
     return (
@@ -201,6 +202,8 @@ export function ProjectDetailsPage() {
           {!isOpen ? (
             <p className="project-closed-notice">Este projeto está fechado a novos participantes.</p>
           ) : null}
+
+          <ProjectJoinActions project={project} isMember={isMember} onProjectChange={setData} />
 
           {/* só os membros podem abrir o chat da equipa */}
           {isMember ? (

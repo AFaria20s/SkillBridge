@@ -18,3 +18,21 @@ export function declineInvitation(token, invitationId) {
     token,
   })
 }
+
+// convite de um membro ou do dono a um utilizador
+export function createInvite(token, projectId, userId) {
+  return apiRequest('/invitations', {
+    method: 'POST',
+    body: { projectId, userId },
+    token,
+  })
+}
+
+// pedido do próprio utilizador para entrar num projeto
+export function requestToJoin(token, projectId) {
+  return apiRequest('/invitations/requests', {
+    method: 'POST',
+    body: { projectId },
+    token,
+  })
+}

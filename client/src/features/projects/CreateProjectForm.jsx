@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Icon from '../../components/Icon.jsx'
 import TextField from '../../components/TextField.jsx'
 import {
+  JOIN_POLICY_LABELS,
   SKILL_LEVELS,
   describeProjectError,
   skillLevelLabel,
@@ -13,6 +14,7 @@ const INITIAL_VALUES = {
   title: '',
   description: '',
   maxMembers: '4',
+  joinPolicy: 'owner_only',
   requiredSkills: [],
 }
 
@@ -102,6 +104,7 @@ export function CreateProjectForm({ onCreate, onCancel }) {
         title: values.title.trim(),
         description: values.description.trim(),
         maxMembers: Number(values.maxMembers),
+        joinPolicy: values.joinPolicy,
         requiredSkills: values.requiredSkills,
       })
       setValues(INITIAL_VALUES)
@@ -169,6 +172,21 @@ export function CreateProjectForm({ onCreate, onCancel }) {
         error={fieldErrors.maxMembers}
         hint="Incluindo tu. Entre 2 e 20."
       />
+
+      {/* regra de entrada na equipa; o dono aprova sempre quem entra */}
+      <div className="field">
+        <label htmlFor="project-join-policy">Quem pode convidar</label>
+        <select id="project-join-policy" name="joinPolicy" value={values.joinPolicy} onChange={handleChange}>
+          {Object.entries(JOIN_POLICY_LABELS).map(([policy, label]) => (
+            <option key={policy} value={policy}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <p className="field-hint">
+          Com "Todos os membros", qualquer pessoa pode pedir para entrar. Tu aprovas sempre quem entra.
+        </p>
+      </div>
 
       <fieldset className="skills-fieldset">
         <legend>Competências procuradas</legend>

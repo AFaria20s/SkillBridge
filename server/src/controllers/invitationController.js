@@ -85,6 +85,10 @@ async function notifyInvitationChange(invitation, project, actorId) {
 
 // devolve o motivo pelo qual o utilizador não pode entrar, ou null se puder
 async function getJoinError(project, userId) {
+  if (project.status === 'closed') {
+    return 'Project is closed'
+  }
+
   if (isMember(project, userId)) {
     return 'User is already a member of this project'
   }
