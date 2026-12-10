@@ -2,10 +2,12 @@ import mongoose from 'mongoose'
 import { z } from 'zod'
 import Project, { JOIN_POLICIES, PROJECT_STATUSES } from '../models/Project.js'
 import Invitation from '../models/Invitation.js'
+import User from '../models/User.js'
 import { requireAuth } from '../middleware/auth.js'
 import { SKILL_LEVEL_MAX, SKILL_LEVEL_MIN } from '../utils/skills.js'
+import { calculateCompatibility } from '../services/matchingService.js'
 
-const USER_PUBLIC_FIELDS = 'name course skills'
+const USER_PUBLIC_FIELDS = 'name course skills availability'
 
 const requiredSkillSchema = z.object({
   name: z.string().trim().min(1).max(50),
@@ -99,9 +101,21 @@ export async function listProjects(request, response, next) {
       filter.$or = [{ title: pattern }, { description: pattern }]
     }
 
-    const projects = await populateUsers(Project.find(filter).sort({ createdAt: -1 }))
+    const [projects, user] = await Promise.all([
+      populateUsers(Project.find(filter).sort({ createdAt: -1 })),
+      User.findById(request.userId).select('skills availability'),
+    ])
 
-    return response.json({ projects: projects.map((project) => project.toJSON()) })
+    return response.json({
+      projects: projects.map((project) => {
+        const serializedProject = project.toJSON()
+
+        return {
+          ...serializedProject,
+          compatibility: user ? calculateCompatibility(user, project) : null,
+        }
+      }),
+    })
   } catch (error) {
     return next(error)
   }

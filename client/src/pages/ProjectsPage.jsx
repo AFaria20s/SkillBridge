@@ -6,6 +6,7 @@ import StateMessage from '../components/StateMessage.jsx'
 import CreateProjectForm from '../features/projects/CreateProjectForm.jsx'
 import ProjectCard from '../features/projects/ProjectCard.jsx'
 import ProjectFilters from '../features/projects/ProjectFilters.jsx'
+import ProjectSuggestionsModal from '../features/projects/ProjectSuggestionsModal.jsx'
 import { describeProjectError } from '../features/projects/projectUtils.js'
 import { useApiResource } from '../hooks/useApiResource.js'
 import { useAuth } from '../hooks/useAuth.js'
@@ -44,6 +45,7 @@ export function ProjectsPage() {
   const [busyProjectId, setBusyProjectId] = useState(null)
   const [actionError, setActionError] = useState('')
   const [showDetailsHint, setShowDetailsHint] = useState(shouldShowProjectDetailsHint)
+  const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false)
 
   const loadProjects = useCallback(
     () => listProjects(token, filters).then((payload) => payload.projects),
@@ -191,10 +193,16 @@ export function ProjectsPage() {
         </div>
 
         {!isFormOpen ? (
-          <button type="button" className="button-primary" onClick={() => setIsFormOpen(true)}>
-            <Icon name="plus" size={18} />
-            Novo projeto
-          </button>
+          <div className="projects-header-actions">
+            <button type="button" className="button-secondary" onClick={() => setIsSuggestionsOpen(true)}>
+              <Icon name="sparkle" size={18} />
+              Sugestões
+            </button>
+            <button type="button" className="button-primary" onClick={() => setIsFormOpen(true)}>
+              <Icon name="plus" size={18} />
+              Novo projeto
+            </button>
+          </div>
         ) : null}
       </header>
 
@@ -223,6 +231,10 @@ export function ProjectsPage() {
       ) : null}
 
       {renderList()}
+
+      {isSuggestionsOpen ? (
+        <ProjectSuggestionsModal token={token} onClose={() => setIsSuggestionsOpen(false)} />
+      ) : null}
     </div>
   )
 }
