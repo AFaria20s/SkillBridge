@@ -8,6 +8,12 @@ export const STATUS_LABELS = {
   closed: 'Fechado',
 }
 
+// quem pode convidar; em 'members' também se aceitam pedidos para entrar
+export const JOIN_POLICY_LABELS = {
+  owner_only: 'Só o dono',
+  members: 'Todos os membros',
+}
+
 const SERVER_FIELD_MESSAGES = {
   title: 'O título deve ter entre 3 e 120 caracteres.',
   description: 'A descrição é obrigatória e não pode ter mais de 2000 caracteres.',

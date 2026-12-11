@@ -77,6 +77,21 @@ describe('convites do dono', () => {
     expect(invite.status).toBe(409)
     expect(invite.body.error).toBe('Project is full')
   })
+
+  it('não deixa convidar nem pedir para entrar num projeto fechado', async () => {
+    const project = await createProject(owner, { joinPolicy: 'members' })
+    await request(app)
+      .patch(`/api/projects/${project.id}`)
+      .set('Authorization', `Bearer ${owner.token}`)
+      .send({ status: 'closed' })
+
+    const invite = await asUser(owner).post('/api/invitations', { projectId: project.id, userId: guest.id })
+    const joinRequest = await asUser(guest).post('/api/invitations/requests', { projectId: project.id })
+
+    expect(invite.status).toBe(409)
+    expect(invite.body.error).toBe('Project is closed')
+    expect(joinRequest.status).toBe(409)
+  })
 })
 
 describe('projetos owner_only', () => {
